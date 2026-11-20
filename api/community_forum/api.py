@@ -4,13 +4,11 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
+from authentication.api import form_errors
+
 from .forms import CommentForm, PostForm
 from .models import Comment, Post
 from .views import FEED_ORDERING
-
-
-def _errors(form):
-    return Response({'errors': {field: list(errors) for field, errors in form.errors.items()}}, status=400)
 
 
 def _comment_data(comment):
@@ -59,7 +57,7 @@ def api_posts(request):
     if request.method == 'POST':
         form = PostForm(request.data)
         if not form.is_valid():
-            return _errors(form)
+            return form_errors(form)
         post = form.save(commit=False)
         post.creator = request.user
         post.save()
@@ -86,7 +84,7 @@ def api_post(request, post_id):
         return Response(status=204)
     form = PostForm({'content': post.content, **request.data}, instance=post)
     if not form.is_valid():
-        return _errors(form)
+        return form_errors(form)
     form.save()
     return Response(_post_data(_own_post(request, post_id), _liked_ids(request.user)))
 
@@ -109,7 +107,7 @@ def api_comments(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
     form = CommentForm(request.data)
     if not form.is_valid():
-        return _errors(form)
+        return form_errors(form)
     comment = form.save(commit=False)
     comment.post = post
     comment.creator = request.user
@@ -126,5 +124,5 @@ def api_comment(request, post_id, comment_id):
         return Response(status=204)
     form = CommentForm({'content': comment.content, **request.data}, instance=comment)
     if not form.is_valid():
-        return _errors(form)
+        return form_errors(form)
     return Response(_comment_data(form.save()))
