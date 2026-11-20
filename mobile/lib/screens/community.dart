@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+import "../widgets/left_drawer.dart";
 
 class Community extends StatelessWidget {
   const Community({super.key});
@@ -9,6 +10,7 @@ class Community extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Community"),
       ),
+      drawer: const LeftDrawer(),
       body: const Center(
         child: Text("Welcome to the Community!"),
       ),
