@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Urban Harvest Community{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% block meta %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-canvas font-sans text-white antialiased selection:bg-brand selection:text-white">
+    {% block navbar %}{% include 'includes/navbar.html' %}{% endblock %}
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    {# Footer besar hanya di landing; halaman lain memakai footer ringkas. #}
+    {% block footer %}{% include 'includes/footer_compact.html' %}{% endblock %}
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('menu-icon-open');
+            const iconClose = document.getElementById('menu-icon-close');
+
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', function () {
+                    const isHidden = mobileMenu.classList.toggle('hidden');
+                    if (iconOpen && iconClose) {
+                        iconOpen.classList.toggle('hidden', !isHidden);
+                        iconClose.classList.toggle('hidden', isHidden);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

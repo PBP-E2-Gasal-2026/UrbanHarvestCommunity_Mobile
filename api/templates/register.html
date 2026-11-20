@@ -1,0 +1,8 @@
+{% extends 'auth_base.html' %}
+
+{% block title %}Daftar | Urban Harvest Community{% endblock %}
+{% block auth_title %}Gabung komunitas{% endblock %}
+{% block auth_subtitle %}Buat akun dan mulai berbagi hasil kebun urbanmu.{% endblock %}
+{% block password_autocomplete %}new-password{% endblock %}
+{% block auth_submit %}Daftar{% endblock %}
+{% block auth_switch %}Sudah punya akun? <a class="link" href="{% url 'authentication:login' %}">Masuk</a>{% endblock %}

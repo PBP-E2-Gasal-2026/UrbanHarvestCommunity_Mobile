@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Tulis{% endif %} Komentar | Urban Harvest Community{% endblock %}
+
+{% block content %}
+<section class="page page-narrow">
+  <a href="{% url 'community_forum:show_community' %}{% if post %}#post-{{ post.id_post }}{% endif %}" class="back-link">&larr; Forum</a>
+  <h1 class="page-title mt-4">{% if is_edit %}Edit komentar{% else %}Tulis komentar{% endif %}</h1>
+  {% if post %}
+    <blockquote class="mt-6 rounded-2xl border-l-2 border-brand bg-surface-2/60 px-4 py-3 text-sm text-body">
+      <span class="font-semibold text-white">{{ post.creator.username }}:</span> {{ post.content|truncatewords:30 }}
+    </blockquote>
+  {% endif %}
+
+  <form method="post" class="mt-8 flex flex-col gap-6">
+    {% csrf_token %}
+    {% include 'includes/form_fields.html' %}
+    <div class="flex gap-3">
+      <button type="submit" class="btn btn-brand">{% if is_edit %}Simpan perubahan{% else %}Kirim komentar{% endif %}</button>
+      <a href="{% url 'community_forum:show_community' %}" class="btn btn-ghost">Batal</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

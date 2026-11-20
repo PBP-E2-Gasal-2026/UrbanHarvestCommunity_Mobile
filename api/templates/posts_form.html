@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if post %}Edit{% else %}Tulis{% endif %} Postingan | Urban Harvest Community{% endblock %}
+
+{% block content %}
+<section class="page page-narrow">
+  <a href="{% url 'community_forum:show_community' %}" class="back-link">&larr; Forum</a>
+  <h1 class="page-title mt-4">{% if post %}Edit postingan{% else %}Tulis postingan{% endif %}</h1>
+  <p class="page-subtitle">Maksimal 1.000 kata.</p>
+
+  <form method="post" class="mt-8 flex flex-col gap-6">
+    {% csrf_token %}
+    {% include 'includes/form_fields.html' %}
+    <div class="flex gap-3">
+      <button type="submit" class="btn btn-brand">{% if post %}Simpan perubahan{% else %}Kirim postingan{% endif %}</button>
+      <a href="{% url 'community_forum:show_community' %}" class="btn btn-ghost">Batal</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
