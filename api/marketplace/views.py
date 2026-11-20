@@ -9,6 +9,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
+from rest_framework.decorators import api_view, authentication_classes
+from rest_framework.response import Response
 
 from . import cart
 from .forms import ProductForm
@@ -151,13 +153,8 @@ STORE_SORTS = {
 }
 
 
-@require_GET
-def seller_store_view(request, username):
-    seller = get_object_or_404(get_user_model(), username=username)
-    if not is_seller(seller):
-        raise Http404('Toko tidak ditemukan.')
-
-    merchant = getattr(seller, 'merchant', None)
+def store_data(seller, params):
+    """Ringkasan + daftar produk satu etalase. Dipakai halaman web dan API."""
     all_products = Product.objects.active().filter(seller=seller)
     stats = all_products.with_stats()
     rated = [p for p in stats if p.rating_count]
@@ -165,24 +162,17 @@ def seller_store_view(request, username):
     rating_avg = (sum(p.rating_avg * p.rating_count for p in rated) / rating_count) if rating_count else None
     locations = list(all_products.values_list('location', flat=True))
 
-    keyword = request.GET.get('q', '').strip()
-    category = request.GET.get('category', '')
-    sort = request.GET.get('sort') if request.GET.get('sort') in STORE_SORTS else 'popular'
+    keyword = params.get('q', '').strip()
+    category = params.get('category', '')
+    sort = params.get('sort') if params.get('sort') in STORE_SORTS else 'popular'
 
     products = stats.select_related('category', 'seller', 'seller__merchant')
     if keyword:
         products = products.filter(name__icontains=keyword)
     if category:
         products = products.filter(category__slug=category)
-    products = products.in_stock_first(*STORE_SORTS[sort][1])
-    page = Paginator(products, PAGE_SIZE).get_page(request.GET.get('page'))
-
-    query = request.GET.copy()
-    query.pop('page', None)
-    return render(request, 'marketplace/seller_store.html', {
-        'seller': seller,
-        'page_obj': page,
-        'querystring': query.urlencode(),
+    return {
+        'products': products.in_stock_first(*STORE_SORTS[sort][1]),
         'product_count': len(stats),
         'available_count': sum(1 for p in stats if p.stock > 0),
         'sold_total': sum(p.sold_count for p in stats),
@@ -193,6 +183,30 @@ def seller_store_view(request, username):
         'keyword': keyword,
         'category': category,
         'sort': sort,
+    }
+
+
+def get_store_seller(username):
+    seller = get_object_or_404(get_user_model(), username=username)
+    if not is_seller(seller):
+        raise Http404('Toko tidak ditemukan.')
+    return seller
+
+
+@require_GET
+def seller_store_view(request, username):
+    seller = get_store_seller(username)
+    data = store_data(seller, request.GET)
+    page = Paginator(data.pop('products'), PAGE_SIZE).get_page(request.GET.get('page'))
+    merchant = getattr(seller, 'merchant', None)
+
+    query = request.GET.copy()
+    query.pop('page', None)
+    return render(request, 'marketplace/seller_store.html', {
+        **data,
+        'seller': seller,
+        'page_obj': page,
+        'querystring': query.urlencode(),
         'sort_options': [(key, label) for key, (label, _) in STORE_SORTS.items()],
         'is_owner': request.user.is_authenticated and request.user.pk == seller.pk,
         'merchant': merchant,
@@ -200,24 +214,26 @@ def seller_store_view(request, username):
     })
 
 
-@require_GET
+@api_view(['GET'])
+@authentication_classes([])  # publik, tidak bergantung pada user: token basi tidak boleh membuatnya 401
 def search_api(request):
-    products, params = search_products(request.GET)
-    limit = min(int(request.GET['limit']), 50) if request.GET.get('limit', '').isdigit() else 20
-    return JsonResponse({
+    products, params = search_products(request.query_params)
+    limit = min(int(request.query_params['limit']), 50) if request.query_params.get('limit', '').isdigit() else 20
+    return Response({
         'params': params,
         'count': products.count(),
         'results': [serialize_product(p) for p in products[:limit]],
     })
 
 
-@require_GET
+@api_view(['GET'])
+@authentication_classes([])
 def product_api(request, pk):
     """Detail satu produk aktif dalam JSON, format sama dengan item di /api/search/."""
     product = (Product.objects.active().select_related('category', 'seller', 'seller__merchant')
                .prefetch_related('images').with_stats().filter(pk=pk).first())
     if product is None:
-        return JsonResponse({'error': 'Produk tidak ditemukan.'}, status=404)
+        return Response({'error': 'Produk tidak ditemukan.'}, status=404)
     data = serialize_product(product)
     data.update({
         'url': request.build_absolute_uri(reverse('marketplace:product_detail', args=[product.pk])),
@@ -229,7 +245,7 @@ def product_api(request, pk):
         'rating_avg': round(product.rating_avg, 1) if product.rating_avg is not None else None,
         'rating_count': product.rating_count,
     })
-    return JsonResponse(data)
+    return Response(data)
 
 
 @seller_required
