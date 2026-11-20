@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from rest_framework.authtoken.models import Token
 
 from .forms import (
     LoginForm,
@@ -47,6 +48,7 @@ def _revoke_sessions(user):
     if tokens:
         DjangoSession.objects.filter(session_key__in=tokens).delete()
         Session.objects.filter(user=user).delete()
+    Token.objects.filter(user=user).delete()
 
 
 def login_view(request):
