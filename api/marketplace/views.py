@@ -198,6 +198,7 @@ def seller_store_view(request, username):
     seller = get_store_seller(username)
     data = store_data(seller, request.GET)
     page = Paginator(data.pop('products'), PAGE_SIZE).get_page(request.GET.get('page'))
+    merchant = getattr(seller, 'merchant', None)
 
     query = request.GET.copy()
     query.pop('page', None)
@@ -208,7 +209,8 @@ def seller_store_view(request, username):
         'querystring': query.urlencode(),
         'sort_options': [(key, label) for key, (label, _) in STORE_SORTS.items()],
         'is_owner': request.user.is_authenticated and request.user.pk == seller.pk,
-        'merchant': getattr(seller, 'merchant', None),
+        'merchant': merchant,
+        'store_name': merchant.name if merchant else seller.username,
     })
 
 

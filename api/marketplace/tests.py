@@ -522,6 +522,11 @@ class StoreAndRelatedTests(MarketplaceTestCase):
         response = self.client.get(reverse('marketplace:seller_store', args=['budi']))
         self.assertEqual(list(response.context['page_obj'])[-1].name, 'Kangkung')
 
+    def test_store_page_shows_store_name(self):
+        response = self.client.get(reverse('marketplace:seller_store', args=['budi']))
+        self.assertEqual(response.context['store_name'], 'budi')
+        self.assertContains(response, '<title>budi | Urban Harvest Community')
+
     def test_store_of_non_seller_returns_404(self):
         User.objects.create_user(username='pembeli', email='p@example.com', password='x')
         response = self.client.get(reverse('marketplace:seller_store', args=['pembeli']))
