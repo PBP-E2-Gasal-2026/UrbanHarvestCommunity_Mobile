@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .api import api_login, api_logout
 from .views import (
     login_view,
     logout_view,
@@ -25,4 +26,6 @@ urlpatterns = [
     path('seller/applications/<int:pk>/review/', seller_application_review_view,
         name='seller_application_review'),
     path('merchant/edit/', merchant_edit_view, name='merchant_edit'),
+    path('api/login/', api_login, name='api_login'),
+    path('api/logout/', api_logout, name='api_logout'),
 ]
