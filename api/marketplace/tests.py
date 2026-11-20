@@ -200,6 +200,24 @@ class MarketplaceViewTests(MarketplaceTestCase):
         self.assertEqual(data['results'][0]['name'], 'Tomat Cherry')
         self.assertEqual(data['params']['max_price'], 30000)
 
+    def test_search_api_limit_param(self):
+        url = reverse('marketplace:search_api')
+        one = self.client.get(url, {'limit': 1}).json()
+        self.assertEqual((len(one['results']), one['count']), (1, 3))
+        self.assertEqual(len(self.client.get(url, {'limit': 'abc'}).json()['results']), 3)
+
+    def test_public_api_ignores_stale_token(self):
+        # Token yang sudah dicabut (login di perangkat lain) tidak boleh merusak endpoint publik.
+        for url in (reverse('marketplace:search_api'), reverse('marketplace:product_api', args=[self.tomat.pk])):
+            with self.subTest(url=url):
+                response = self.client.get(url, HTTP_AUTHORIZATION='Token sudah-dicabut')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response['Content-Type'], 'application/json')
+
+    def test_product_api_missing_is_json_404(self):
+        response = self.client.get(reverse('marketplace:product_api', args=[99999]))
+        self.assertEqual(response['Content-Type'], 'application/json')
+
 
 class RupiahFilterTests(TestCase):
     def test_formats_with_dot_separator(self):

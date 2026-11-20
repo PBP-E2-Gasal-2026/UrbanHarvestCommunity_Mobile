@@ -9,6 +9,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
+from rest_framework.decorators import api_view, authentication_classes
+from rest_framework.response import Response
 
 from . import cart
 from .forms import ProductForm
@@ -200,24 +202,26 @@ def seller_store_view(request, username):
     })
 
 
-@require_GET
+@api_view(['GET'])
+@authentication_classes([])  # publik, tidak bergantung pada user: token basi tidak boleh membuatnya 401
 def search_api(request):
-    products, params = search_products(request.GET)
-    limit = min(int(request.GET['limit']), 50) if request.GET.get('limit', '').isdigit() else 20
-    return JsonResponse({
+    products, params = search_products(request.query_params)
+    limit = min(int(request.query_params['limit']), 50) if request.query_params.get('limit', '').isdigit() else 20
+    return Response({
         'params': params,
         'count': products.count(),
         'results': [serialize_product(p) for p in products[:limit]],
     })
 
 
-@require_GET
+@api_view(['GET'])
+@authentication_classes([])
 def product_api(request, pk):
     """Detail satu produk aktif dalam JSON, format sama dengan item di /api/search/."""
     product = (Product.objects.active().select_related('category', 'seller', 'seller__merchant')
                .prefetch_related('images').with_stats().filter(pk=pk).first())
     if product is None:
-        return JsonResponse({'error': 'Produk tidak ditemukan.'}, status=404)
+        return Response({'error': 'Produk tidak ditemukan.'}, status=404)
     data = serialize_product(product)
     data.update({
         'url': request.build_absolute_uri(reverse('marketplace:product_detail', args=[product.pk])),
@@ -229,7 +233,7 @@ def product_api(request, pk):
         'rating_avg': round(product.rating_avg, 1) if product.rating_avg is not None else None,
         'rating_count': product.rating_count,
     })
-    return JsonResponse(data)
+    return Response(data)
 
 
 @seller_required
