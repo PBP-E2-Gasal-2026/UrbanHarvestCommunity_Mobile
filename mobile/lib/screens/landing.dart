@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+import "../widgets/left_drawer.dart";
 
 class Landing extends StatelessWidget {
   const Landing({super.key});
@@ -9,6 +10,7 @@ class Landing extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Landing Page"),
       ),
+      drawer: const LeftDrawer(),
       body: const Center(
         child: Text("Welcome to the Landing Page!"),
       ),
