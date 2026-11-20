@@ -63,11 +63,11 @@ def api_logout(request):
     return Response(status=204)
 
 
-def _errors(form):
+def form_errors(form):
     return Response({'errors': {field: list(errors) for field, errors in form.errors.items()}}, status=400)
 
 
-def _form_data(form_class, instance, request):
+def form_data(form_class, instance, request):
     """Isi form = nilai tersimpan ditimpa input: PATCH/PUT parsial tidak mengosongkan field lain."""
     stored = model_to_dict(instance, fields=form_class._meta.fields) if instance else {}
     return {**stored, **request.data.dict()} if hasattr(request.data, 'dict') else {**stored, **request.data}
@@ -108,7 +108,7 @@ def _profile_data(request, user, profile):
 def api_register(request):
     form = RegistrationForm(request.data)
     if not form.is_valid():
-        return _errors(form)
+        return form_errors(form)
     user = create_member(form.cleaned_data)
     return Response({'id': user.pk, 'username': user.username, 'email': user.email}, status=201)
 
@@ -125,9 +125,9 @@ def api_profile(request, username):
 def api_profile_me(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if request.method != 'GET':
-        form = ProfileForm(_form_data(ProfileForm, profile, request), request.FILES, instance=profile)
+        form = ProfileForm(form_data(ProfileForm, profile, request), request.FILES, instance=profile)
         if not form.is_valid():
-            return _errors(form)
+            return form_errors(form)
         profile = form.save()
     return Response(_profile_data(request, request.user, profile))
 
@@ -164,9 +164,9 @@ def api_seller_apply(request):
 def api_merchant(request):
     merchant = Merchant.objects.filter(owner=request.user).first()
     if request.method != 'GET':
-        form = MerchantForm(_form_data(MerchantForm, merchant, request), instance=merchant)
+        form = MerchantForm(form_data(MerchantForm, merchant, request), instance=merchant)
         if not form.is_valid():
-            return _errors(form)
+            return form_errors(form)
         merchant = form.save(commit=False)
         merchant.owner = request.user
         merchant.save()
@@ -186,7 +186,7 @@ def api_seller_applications(request):
 def api_seller_application_review(request, pk):
     form = SellerReviewForm(request.data)
     if not form.is_valid():
-        return _errors(form)
+        return form_errors(form)
     if not review_application(pk, form.cleaned_data, request.user):
         return Response({'error': 'Pengajuan ini sudah ditinjau.'}, status=400)
     return Response(status=200)
