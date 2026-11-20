@@ -153,13 +153,8 @@ STORE_SORTS = {
 }
 
 
-@require_GET
-def seller_store_view(request, username):
-    seller = get_object_or_404(get_user_model(), username=username)
-    if not is_seller(seller):
-        raise Http404('Toko tidak ditemukan.')
-
-    merchant = getattr(seller, 'merchant', None)
+def store_data(seller, params):
+    """Ringkasan + daftar produk satu etalase. Dipakai halaman web dan API."""
     all_products = Product.objects.active().filter(seller=seller)
     stats = all_products.with_stats()
     rated = [p for p in stats if p.rating_count]
@@ -167,24 +162,17 @@ def seller_store_view(request, username):
     rating_avg = (sum(p.rating_avg * p.rating_count for p in rated) / rating_count) if rating_count else None
     locations = list(all_products.values_list('location', flat=True))
 
-    keyword = request.GET.get('q', '').strip()
-    category = request.GET.get('category', '')
-    sort = request.GET.get('sort') if request.GET.get('sort') in STORE_SORTS else 'popular'
+    keyword = params.get('q', '').strip()
+    category = params.get('category', '')
+    sort = params.get('sort') if params.get('sort') in STORE_SORTS else 'popular'
 
     products = stats.select_related('category', 'seller', 'seller__merchant')
     if keyword:
         products = products.filter(name__icontains=keyword)
     if category:
         products = products.filter(category__slug=category)
-    products = products.in_stock_first(*STORE_SORTS[sort][1])
-    page = Paginator(products, PAGE_SIZE).get_page(request.GET.get('page'))
-
-    query = request.GET.copy()
-    query.pop('page', None)
-    return render(request, 'marketplace/seller_store.html', {
-        'seller': seller,
-        'page_obj': page,
-        'querystring': query.urlencode(),
+    return {
+        'products': products.in_stock_first(*STORE_SORTS[sort][1]),
         'product_count': len(stats),
         'available_count': sum(1 for p in stats if p.stock > 0),
         'sold_total': sum(p.sold_count for p in stats),
@@ -195,10 +183,32 @@ def seller_store_view(request, username):
         'keyword': keyword,
         'category': category,
         'sort': sort,
+    }
+
+
+def get_store_seller(username):
+    seller = get_object_or_404(get_user_model(), username=username)
+    if not is_seller(seller):
+        raise Http404('Toko tidak ditemukan.')
+    return seller
+
+
+@require_GET
+def seller_store_view(request, username):
+    seller = get_store_seller(username)
+    data = store_data(seller, request.GET)
+    page = Paginator(data.pop('products'), PAGE_SIZE).get_page(request.GET.get('page'))
+
+    query = request.GET.copy()
+    query.pop('page', None)
+    return render(request, 'marketplace/seller_store.html', {
+        **data,
+        'seller': seller,
+        'page_obj': page,
+        'querystring': query.urlencode(),
         'sort_options': [(key, label) for key, (label, _) in STORE_SORTS.items()],
         'is_owner': request.user.is_authenticated and request.user.pk == seller.pk,
-        'merchant': merchant,
-        'store_name': merchant.name if merchant else seller.username,
+        'merchant': getattr(seller, 'merchant', None),
     })
 
 
