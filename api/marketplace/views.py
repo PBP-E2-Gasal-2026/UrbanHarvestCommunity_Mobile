@@ -237,6 +237,7 @@ def product_api(request, pk):
     data = serialize_product(product)
     data.update({
         'url': request.build_absolute_uri(reverse('marketplace:product_detail', args=[product.pk])),
+        'seller': product.seller.username,
         'gallery': [request.build_absolute_uri(photo) for photo in product.gallery],
         'harvested_at': product.harvested_at.isoformat() if product.harvested_at else None,
         'pickup_address': product.pickup_address,

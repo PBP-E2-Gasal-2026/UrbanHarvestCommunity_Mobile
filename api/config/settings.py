@@ -31,7 +31,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-ndnrcks4w2uvig-pdg*mito98b
 PRODUCTION = os.getenv('PRODUCTION', 'False').lower() == 'true'
 DEBUG = not PRODUCTION
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "adrian-nathanael-midterm-project.pws.cs.ui.ac.id"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "10.0.2.2", "adrian-nathanael-midterm-project.pws.cs.ui.ac.id"]
 CSRF_TRUSTED_ORIGINS = ["https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id"]
 
 # Tile OpenStreetMap menolak (403) permintaan tanpa header Referer. Bawaan Django

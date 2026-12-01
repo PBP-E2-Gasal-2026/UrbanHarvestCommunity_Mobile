@@ -1,0 +1,91 @@
+import "dart:convert";
+import "package:http/http.dart" as http;
+import "package:shared_preferences/shared_preferences.dart";
+
+class ApiException implements Exception {
+  final String message;
+  final int status;
+  ApiException(this.message, this.status);
+
+  @override
+  String toString() => message;
+}
+
+class Api {
+  static const String baseUrl = "http://10.0.2.2:8000";
+
+  static Future<String?> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString("token");
+  }
+
+  static Future<Map<String, String>> _headers() async {
+    final headers = {"Content-Type": "application/json"};
+    final token = await getToken();
+    if (token != null) {
+      headers["Authorization"] = "Token $token";
+    }
+    return headers;
+  }
+
+  static String imageUrl(String? url) {
+    if (url == null || url.isEmpty) return "";
+    if (url.startsWith("http")) return url;
+    return baseUrl + (url.startsWith("/") ? url : "/$url");
+  }
+
+  static dynamic _handle(http.Response res) {
+    final body = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return body;
+    }
+    String message = "Terjadi kesalahan (${res.statusCode}).";
+    if (res.statusCode == 401) {
+      message = "Silakan masuk terlebih dahulu.";
+    } else if (body is Map) {
+      if (body["error"] != null) {
+        message = body["error"].toString();
+      } else if (body["message"] != null) {
+        message = body["message"].toString();
+      } else if (body["detail"] != null) {
+        message = body["detail"].toString();
+      } else if (body["errors"] is Map) {
+        final errors = body["errors"] as Map;
+        message = errors.entries.map((e) => "${e.key}: ${(e.value as List).join(", ")}").join("\n");
+      }
+    }
+    throw ApiException(message, res.statusCode);
+  }
+
+  static Future<dynamic> get(String path, [Map<String, dynamic>? query]) async {
+    var uri = Uri.parse(baseUrl + path);
+    if (query != null) {
+      uri = uri.replace(queryParameters: query.map((k, v) => MapEntry(k, v.toString())));
+    }
+    final res = await http.get(uri, headers: await _headers());
+    return _handle(res);
+  }
+
+  static Future<dynamic> post(String path, [Map<String, dynamic>? data]) async {
+    final res = await http.post(
+      Uri.parse(baseUrl + path),
+      headers: await _headers(),
+      body: jsonEncode(data ?? {}),
+    );
+    return _handle(res);
+  }
+
+  static Future<dynamic> patch(String path, Map<String, dynamic> data) async {
+    final res = await http.patch(
+      Uri.parse(baseUrl + path),
+      headers: await _headers(),
+      body: jsonEncode(data),
+    );
+    return _handle(res);
+  }
+
+  static Future<dynamic> delete(String path) async {
+    final res = await http.delete(Uri.parse(baseUrl + path), headers: await _headers());
+    return _handle(res);
+  }
+}

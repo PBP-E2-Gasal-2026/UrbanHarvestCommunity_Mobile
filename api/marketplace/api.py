@@ -46,7 +46,13 @@ def _managed_product(request, pk):
 
 
 def _product_data(product):
-    return serialize_product(product) | {'is_active': product.is_active}
+    return serialize_product(product) | {
+        'is_active': product.is_active,
+        'category_id': product.category_id,
+        'harvested_at': product.harvested_at.isoformat() if product.harvested_at else None,
+        'pickup_address': product.pickup_address,
+        'pickup_notes': product.pickup_notes,
+    }
 
 
 @api_view(['GET', 'POST'])
@@ -124,7 +130,9 @@ def api_store(request, username):
 def api_facets(request):
     """Jumlah produk per kategori untuk filter yang sedang berlaku (padanan facets katalog web)."""
     _, params = search_products(request.query_params)
-    categories = [{'name': c.name, 'slug': c.slug, 'count': c.product_count} for c in category_facets(params)]
+    categories = [
+        {'id': c.pk, 'name': c.name, 'slug': c.slug, 'count': c.product_count} for c in category_facets(params)
+    ]
     return Response({'all_count': sum(c['count'] for c in categories), 'categories': categories})
 
 
