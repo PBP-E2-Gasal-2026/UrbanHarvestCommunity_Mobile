@@ -26,6 +26,15 @@ class Review {
   );
 }
 
+class ProductPhoto {
+  final int id;
+  final String url;
+
+  ProductPhoto({required this.id, required this.url});
+
+  factory ProductPhoto.fromJson(Map<String, dynamic> json) => ProductPhoto(id: json["id"], url: json["url"]);
+}
+
 class Product {
   final int id;
   final String name;
@@ -54,6 +63,7 @@ class Product {
   final List<Review> reviews;
   final List<Product> sellerProducts;
   final List<Product> similarProducts;
+  final List<ProductPhoto> images;
 
   Product({
     required this.id,
@@ -83,6 +93,7 @@ class Product {
     this.reviews = const [],
     this.sellerProducts = const [],
     this.similarProducts = const [],
+    this.images = const [],
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -117,5 +128,8 @@ class Product {
     similarProducts: json["similar_products"] == null
         ? []
         : (json["similar_products"] as List).map((e) => Product.fromJson(e)).toList(),
+    images: json["images"] == null
+        ? []
+        : (json["images"] as List).map((e) => ProductPhoto.fromJson(e)).toList(),
   );
 }

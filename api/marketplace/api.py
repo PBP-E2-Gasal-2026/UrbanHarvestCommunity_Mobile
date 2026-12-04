@@ -52,14 +52,22 @@ def _product_data(product):
         'harvested_at': product.harvested_at.isoformat() if product.harvested_at else None,
         'pickup_address': product.pickup_address,
         'pickup_notes': product.pickup_notes,
+        'images': [{'id': image.pk, 'url': image.image.url} for image in product.images.all()],
     }
+
+
+def _product_form_data(request, instance):
+    data = form_data(ProductForm, instance, request)
+    if hasattr(request.data, 'getlist'):
+        data['remove_images'] = request.data.getlist('remove_images')
+    return data
 
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated, IsSeller])
 def api_my_products(request):
     if request.method == 'POST':
-        form = ProductForm({'is_active': True, **form_data(ProductForm, None, request)}, request.FILES)
+        form = ProductForm({'is_active': True, **_product_form_data(request, None)}, request.FILES)
         if not form.is_valid():
             return form_errors(form)
         product = form.save(commit=False)
@@ -84,7 +92,7 @@ def api_my_product(request, pk):
         product.delete()
         return Response(status=204)
     if request.method != 'GET':
-        form = ProductForm(form_data(ProductForm, product, request), request.FILES, instance=product)
+        form = ProductForm(_product_form_data(request, product), request.FILES, instance=product)
         if not form.is_valid():
             return form_errors(form)
         product = form.save()

@@ -1,3 +1,12 @@
+import shutil
+import tempfile
+from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
+from PIL import Image
+
 from authentication.models import Role, User
 from authentication.test_api import auth
 
@@ -321,3 +330,49 @@ class ProductDetailApiTests(ApiTestCase):
         review = self.send('get', f'orders/{order.pk}/', self.buyer).json()['items'][0]['review']
 
         self.assertEqual((review['rating'], review['comment']), (5, 'Segar'))
+
+
+class ProductPhotoApiTests(ApiTestCase):
+    def setUp(self):
+        super().setUp()
+        self.media = tempfile.mkdtemp()
+        self.override = override_settings(MEDIA_ROOT=self.media)
+        self.override.enable()
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.media, ignore_errors=True)
+
+    def png(self, name='foto.png'):
+        buffer = BytesIO()
+        Image.new('RGB', (10, 10), 'green').save(buffer, 'PNG')
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/png')
+
+    def test_create_with_uploaded_photos_then_remove_extra(self):
+        data = self.payload(image_url='', image=self.png(), extra_images=[self.png('a.png'), self.png('b.png')])
+        created = self.client.post(API + 'my-products/', data, **auth(self.seller))
+
+        self.assertEqual(created.status_code, 201, created.content)
+        product = created.json()
+        self.assertTrue(product['image_url'])
+        self.assertEqual(len(product['images']), 2)
+
+        first, second = product['images']
+        updated = self.client.patch(
+            API + f"my-products/{product['id']}/",
+            encode_multipart(BOUNDARY, {'remove_images': [first['id']], 'extra_images': [self.png('c.png')]}),
+            content_type=MULTIPART_CONTENT, **auth(self.seller),
+        )
+
+        self.assertEqual(updated.status_code, 200, updated.content)
+        ids = [image['id'] for image in updated.json()['images']]
+        self.assertNotIn(first['id'], ids)
+        self.assertIn(second['id'], ids)
+        self.assertEqual(len(ids), 2)
+
+    def test_upload_rejects_non_image(self):
+        bad = SimpleUploadedFile('x.txt', b'bukan gambar', content_type='text/plain')
+        response = self.client.post(API + 'my-products/', self.payload(image_url='', image=bad), **auth(self.seller))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('image', response.json()['errors'])

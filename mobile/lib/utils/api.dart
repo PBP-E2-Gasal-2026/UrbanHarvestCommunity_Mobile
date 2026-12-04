@@ -1,5 +1,8 @@
 import "dart:convert";
+
 import "package:http/http.dart" as http;
+import "package:http_parser/http_parser.dart";
+import "package:image_picker/image_picker.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 class ApiException implements Exception {
@@ -81,20 +84,52 @@ class Api {
   }
 
   static Future<dynamic> post(String path, [Map<String, dynamic>? data]) async {
-    final res = await http.post(
-      Uri.parse(baseUrl + path),
-      headers: await _headers(),
-      body: jsonEncode(data ?? {}),
-    );
+    final res = await http.post(Uri.parse(baseUrl + path), headers: await _headers(), body: jsonEncode(data ?? {}));
     return _handle(res);
   }
 
   static Future<dynamic> patch(String path, Map<String, dynamic> data) async {
-    final res = await http.patch(
-      Uri.parse(baseUrl + path),
-      headers: await _headers(),
-      body: jsonEncode(data),
-    );
+    final res = await http.patch(Uri.parse(baseUrl + path), headers: await _headers(), body: jsonEncode(data));
+    return _handle(res);
+  }
+
+  static Future<dynamic> multipart(
+    String method,
+    String path,
+    Map<String, dynamic> fields,
+    Map<String, List<XFile>> files,
+  ) async {
+    final request = http.MultipartRequest(method, Uri.parse(baseUrl + path));
+    final token = await getToken();
+    if (token != null) request.headers["Authorization"] = "Token $token";
+    fields.forEach((key, value) {
+      if (value is List) {
+        for (final item in value) {
+          request.files.add(http.MultipartFile.fromString(key, item.toString()));
+        }
+      } else if (value != null) {
+        request.fields[key] = value.toString();
+      }
+    });
+    for (final entry in files.entries) {
+      for (final file in entry.value) {
+        final name = file.name.toLowerCase();
+        final type = name.endsWith(".png")
+            ? "png"
+            : name.endsWith(".webp")
+            ? "webp"
+            : "jpeg";
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            entry.key,
+            await file.readAsBytes(),
+            filename: file.name,
+            contentType: MediaType("image", type),
+          ),
+        );
+      }
+    }
+    final res = await http.Response.fromStream(await request.send());
     return _handle(res);
   }
 
