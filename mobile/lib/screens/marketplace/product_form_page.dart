@@ -1,11 +1,13 @@
 import "dart:typed_data";
 
 import "package:image_picker/image_picker.dart";
+import "package:latlong2/latlong.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../widgets/market_theme.dart";
+import "location_picker_page.dart";
 
 class ProductFormPage extends StatefulWidget {
   final Product? product;
@@ -98,6 +100,22 @@ class _ProductFormPageState extends State<ProductFormPage> {
     setState(() {
       _mainPhoto = file;
       _mainBytes = bytes;
+    });
+  }
+
+  Future<void> _pickLocation() async {
+    final lat = double.tryParse(_latitude.text);
+    final lng = double.tryParse(_longitude.text);
+    final point = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LocationPickerPage(initial: lat != null && lng != null ? LatLng(lat, lng) : null),
+      ),
+    );
+    if (point == null) return;
+    setState(() {
+      _latitude.text = point.latitude.toStringAsFixed(6);
+      _longitude.text = point.longitude.toStringAsFixed(6);
     });
   }
 
@@ -405,6 +423,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 "Alamat titik pengambilan",
                 hint: "Nama jalan, nomor, RT/RW, patokan",
                 validator: _required,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: OutlinedButton.icon(
+                  onPressed: _pickLocation,
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(_latitude.text.isEmpty ? "Tandai titik di peta" : "Ubah titik di peta"),
+                ),
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

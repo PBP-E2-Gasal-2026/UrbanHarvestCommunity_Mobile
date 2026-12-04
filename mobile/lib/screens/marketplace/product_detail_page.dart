@@ -1,9 +1,15 @@
+import "package:flutter_map/flutter_map.dart";
+import "package:latlong2/latlong.dart";
 import "package:material_ui/material_ui.dart";
+import "package:url_launcher/url_launcher.dart";
+
 import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "../../widgets/market_map.dart";
 import "../../widgets/product_card.dart";
+import "../map.dart";
 import "cart_page.dart";
 import "product_form_page.dart";
 import "seller_store_page.dart";
@@ -61,10 +67,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   void _openProduct(Product product) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ProductDetailPage(productId: product.id)),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => ProductDetailPage(productId: product.id)));
   }
 
   Future<void> _addToCart({bool buyNow = false}) async {
@@ -95,10 +98,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.shopping_bag_outlined),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CartPage()),
-              ),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CartPage())),
             ),
           ],
         ),
@@ -205,9 +205,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   onTap: p.seller.isEmpty
                       ? null
                       : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => SellerStorePage(username: p.seller)),
-                          ),
+                          context,
+                          MaterialPageRoute(builder: (context) => SellerStorePage(username: p.seller)),
+                        ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -216,6 +216,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               _info("Tanggal panen", tanggal(p.harvestedAt)),
               _info("Titik pengambilan", p.pickupAddress.isEmpty ? p.location : p.pickupAddress),
               if (p.pickupNotes.isNotEmpty) _info("Catatan", p.pickupNotes),
+              if (p.latitude != null && p.longitude != null) _pickupMap(p),
               const SizedBox(height: 16),
               const Text("Deskripsi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
@@ -235,6 +236,53 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
+  Widget _pickupMap(Product p) {
+    final point = LatLng(p.latitude!, p.longitude!);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 180,
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: point,
+                  initialZoom: 15,
+                  interactionOptions: const InteractionOptions(flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag),
+                ),
+                children: [
+                  osmTiles(),
+                  MarkerLayer(markers: [pinAt(point)]),
+                  mapAttribution(),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}"),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.directions_outlined, color: MarketColors.brandSoft),
+                label: const Text("Petunjuk arah", style: TextStyle(color: MarketColors.brandSoft)),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const MapPage())),
+                icon: const Icon(Icons.map_outlined, color: MarketColors.brandSoft),
+                label: const Text("Lihat di Peta Kebun", style: TextStyle(color: MarketColors.brandSoft)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _reviews(Product p) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,10 +297,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: MarketColors.surface2,
-                borderRadius: BorderRadius.circular(16),
-              ),
+              decoration: BoxDecoration(color: MarketColors.surface2, borderRadius: BorderRadius.circular(16)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -365,10 +410,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: OutlinedButton(
-                onPressed: _sending ? null : () => _addToCart(),
-                child: const Text("+ Keranjang"),
-              ),
+              child: OutlinedButton(onPressed: _sending ? null : () => _addToCart(), child: const Text("+ Keranjang")),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -437,11 +479,7 @@ class StarRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(
         5,
-        (i) => Icon(
-          i < rating ? Icons.star_rounded : Icons.star_outline_rounded,
-          size: size,
-          color: Colors.amber,
-        ),
+        (i) => Icon(i < rating ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: Colors.amber),
       ),
     );
   }

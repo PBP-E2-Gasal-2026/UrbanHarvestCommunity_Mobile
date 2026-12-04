@@ -1,11 +1,14 @@
 import "dart:async";
 
+import "package:flutter_map/flutter_map.dart";
+import "package:latlong2/latlong.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../models/product.dart";
 import "../utils/api.dart";
 import "../utils/format.dart";
 import "../widgets/left_drawer.dart";
+import "../widgets/market_map.dart";
 import "../widgets/market_theme.dart";
 import "../widgets/product_card.dart";
 import "marketplace/cart_page.dart";
@@ -84,7 +87,11 @@ class _MarketplaceState extends State<Marketplace> {
     "price_desc": "Harga tertinggi",
   };
 
-  bool get _showSections => _searchController.text.trim().isEmpty && _category.isEmpty && _filter.count == 0;
+  bool _mapView = false;
+  Product? _selected;
+
+  bool get _showSections =>
+      !_mapView && _searchController.text.trim().isEmpty && _category.isEmpty && _filter.count == 0;
 
   @override
   void initState() {
@@ -106,7 +113,7 @@ class _MarketplaceState extends State<Marketplace> {
   }
 
   Map<String, dynamic> _query() {
-    final query = <String, dynamic>{"limit": 20};
+    final query = <String, dynamic>{"limit": _mapView ? 50 : 20};
     final keyword = _searchController.text.trim();
     String sort = _sort;
     if (keyword.isNotEmpty) {
@@ -307,7 +314,34 @@ class _MarketplaceState extends State<Marketplace> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Hasil kebun segar dari tetanggamu", style: TextStyle(color: MarketColors.muted)),
+          Row(
+            children: [
+              const Expanded(
+                child: Text("Hasil kebun segar dari tetanggamu", style: TextStyle(color: MarketColors.muted)),
+              ),
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  selectedBackgroundColor: Colors.white,
+                  selectedForegroundColor: MarketColors.surface,
+                  foregroundColor: MarketColors.muted,
+                  visualDensity: VisualDensity.compact,
+                ),
+                segments: const [
+                  ButtonSegment(value: false, label: Text("Daftar")),
+                  ButtonSegment(value: true, label: Text("Peta")),
+                ],
+                selected: {_mapView},
+                onSelectionChanged: (value) {
+                  setState(() {
+                    _mapView = value.first;
+                    _selected = null;
+                  });
+                  _load();
+                },
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -452,6 +486,7 @@ class _MarketplaceState extends State<Marketplace> {
       if (_sections.isEmpty) return [_message("Belum ada produk.")];
       return _sections.map((section) => SliverToBoxAdapter(child: _sectionRow(section))).toList();
     }
+    if (_mapView) return [SliverToBoxAdapter(child: _map())];
     if (_products.isEmpty) return [_message("Produk tidak ditemukan.")];
     return [
       SliverPadding(
@@ -486,6 +521,79 @@ class _MarketplaceState extends State<Marketplace> {
         ),
       ),
     ];
+  }
+
+  Widget _map() {
+    final points = _products.where((p) => p.latitude != null && p.longitude != null).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("${points.length} produk di peta", style: const TextStyle(color: MarketColors.muted, fontSize: 12)),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: SizedBox(
+              height: 440,
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCameraFit: points.length > 1
+                      ? CameraFit.coordinates(
+                          coordinates: points.map((p) => LatLng(p.latitude!, p.longitude!)).toList(),
+                          padding: const EdgeInsets.all(48),
+                        )
+                      : null,
+                  initialCenter: points.length == 1 ? LatLng(points[0].latitude!, points[0].longitude!) : defaultCenter,
+                  initialZoom: 12,
+                  onTap: (_, _) => setState(() => _selected = null),
+                ),
+                children: [
+                  osmTiles(),
+                  MarkerLayer(
+                    markers: points
+                        .map(
+                          (p) => pinAt(
+                            LatLng(p.latitude!, p.longitude!),
+                            active: p.isAvailable,
+                            onTap: () => setState(() => _selected = p),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  mapAttribution(),
+                ],
+              ),
+            ),
+          ),
+          if (_selected != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(10),
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: ProductImage(url: Api.imageUrl(_selected!.imageUrl), name: _selected!.name, fontSize: 22),
+                  ),
+                ),
+                title: Text(_selected!.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                  "${rupiah(_selected!.price)} / ${_selected!.unit}\n${_selected!.merchant} · ${_selected!.location}${_selected!.isAvailable ? "" : " · Habis"}",
+                  style: const TextStyle(color: MarketColors.muted),
+                ),
+                isThreeLine: true,
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(ProductDetailPage(productId: _selected!.id)),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _sectionRow(CategorySection section) {
