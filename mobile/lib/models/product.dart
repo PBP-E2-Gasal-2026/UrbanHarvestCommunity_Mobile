@@ -6,12 +6,8 @@ class Category {
 
   Category({this.id, required this.name, required this.slug, this.count = 0});
 
-  factory Category.fromJson(Map<String, dynamic> json) => Category(
-        id: json["id"],
-        name: json["name"],
-        slug: json["slug"],
-        count: json["count"] ?? 0,
-      );
+  factory Category.fromJson(Map<String, dynamic> json) =>
+      Category(id: json["id"], name: json["name"], slug: json["slug"], count: json["count"] ?? 0);
 }
 
 class Review {
@@ -23,11 +19,11 @@ class Review {
   Review({required this.buyer, required this.rating, required this.comment, required this.createdAt});
 
   factory Review.fromJson(Map<String, dynamic> json) => Review(
-        buyer: json["buyer"] ?? "",
-        rating: json["rating"],
-        comment: json["comment"] ?? "",
-        createdAt: json["created_at"] ?? "",
-      );
+    buyer: json["buyer"] ?? "",
+    rating: json["rating"],
+    comment: json["comment"] ?? "",
+    createdAt: json["created_at"] ?? "",
+  );
 }
 
 class Product {
@@ -90,38 +86,36 @@ class Product {
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
-        id: json["id"],
-        name: json["name"],
-        description: json["description"] ?? "",
-        imageUrl: json["image_url"] ?? "",
-        price: json["price"],
-        unit: json["unit"],
-        stock: json["stock"],
-        minOrder: json["min_order"] ?? 1,
-        isAvailable: json["is_available"] ?? false,
-        category: Category.fromJson(json["category"]),
-        merchant: json["merchant"] ?? "",
-        seller: json["seller"] ?? "",
-        location: json["location"] ?? "",
-        latitude: (json["latitude"] as num?)?.toDouble(),
-        longitude: (json["longitude"] as num?)?.toDouble(),
-        isActive: json["is_active"] ?? true,
-        categoryId: json["category_id"],
-        gallery: json["gallery"] == null ? [] : List<String>.from(json["gallery"]),
-        harvestedAt: json["harvested_at"],
-        pickupAddress: json["pickup_address"] ?? "",
-        pickupNotes: json["pickup_notes"] ?? "",
-        soldCount: json["sold_count"] ?? 0,
-        ratingAvg: (json["rating_avg"] as num?)?.toDouble(),
-        ratingCount: json["rating_count"] ?? 0,
-        reviews: json["reviews"] == null
-            ? []
-            : (json["reviews"] as List).map((e) => Review.fromJson(e)).toList(),
-        sellerProducts: json["seller_products"] == null
-            ? []
-            : (json["seller_products"] as List).map((e) => Product.fromJson(e)).toList(),
-        similarProducts: json["similar_products"] == null
-            ? []
-            : (json["similar_products"] as List).map((e) => Product.fromJson(e)).toList(),
-      );
+    id: json["id"],
+    name: json["name"],
+    description: json["description"] ?? "",
+    imageUrl: json["image_url"] ?? "",
+    price: json["price"],
+    unit: json["unit"],
+    stock: json["stock"],
+    minOrder: json["min_order"] ?? 1,
+    isAvailable: json["is_available"] ?? false,
+    category: Category.fromJson(json["category"]),
+    merchant: json["merchant"] ?? "",
+    seller: json["seller"] ?? "",
+    location: json["location"] ?? "",
+    latitude: (json["latitude"] as num?)?.toDouble(),
+    longitude: (json["longitude"] as num?)?.toDouble(),
+    isActive: json["is_active"] ?? true,
+    categoryId: json["category_id"],
+    gallery: json["gallery"] == null ? [] : List<String>.from(json["gallery"]),
+    harvestedAt: json["harvested_at"],
+    pickupAddress: json["pickup_address"] ?? "",
+    pickupNotes: json["pickup_notes"] ?? "",
+    soldCount: json["sold_count"] ?? 0,
+    ratingAvg: (json["rating_avg"] as num?)?.toDouble(),
+    ratingCount: json["rating_count"] ?? 0,
+    reviews: json["reviews"] == null ? [] : (json["reviews"] as List).map((e) => Review.fromJson(e)).toList(),
+    sellerProducts: json["seller_products"] == null
+        ? []
+        : (json["seller_products"] as List).map((e) => Product.fromJson(e)).toList(),
+    similarProducts: json["similar_products"] == null
+        ? []
+        : (json["similar_products"] as List).map((e) => Product.fromJson(e)).toList(),
+  );
 }

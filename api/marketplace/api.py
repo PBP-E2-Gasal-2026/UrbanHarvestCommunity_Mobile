@@ -144,6 +144,7 @@ def _cart_data(user):
     return {
         'items': [{
             'id': item.pk, 'quantity': item.quantity, 'selected': item.selected, 'subtotal': item.subtotal,
+            'seller_id': item.product.seller_id, 'seller': item.product.seller.username,
             'product': serialize_product(item.product),
         } for item in items],
         'total': cart.selected_total(items),

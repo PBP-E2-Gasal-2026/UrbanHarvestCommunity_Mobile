@@ -1,10 +1,12 @@
 import "package:material_ui/material_ui.dart";
+
 import "../../models/cart.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
 import "orders_page.dart";
 import "product_detail_page.dart";
+import "seller_store_page.dart";
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -53,11 +55,11 @@ class _CartPageState extends State<CartPage> {
   }
 
   void _select(CartItem item, bool selected) {
-    _run(() => Api.post("/marketplace/api/cart/select/", {
-          "target": "item",
-          "id": item.id,
-          "selected": selected,
-        }));
+    _run(() => Api.post("/marketplace/api/cart/select/", {"target": "item", "id": item.id, "selected": selected}));
+  }
+
+  void _selectSeller(int sellerId, bool selected) {
+    _run(() => Api.post("/marketplace/api/cart/select/", {"target": "seller", "id": sellerId, "selected": selected}));
   }
 
   void _selectAll(bool selected) {
@@ -164,73 +166,125 @@ class _CartPageState extends State<CartPage> {
             onChanged: _busy ? null : (value) => _selectAll(value ?? false),
             title: Text("Pilih semua (${_cart!.count})"),
           ),
-          ..._cart!.items.map(_itemCard),
+          ..._groups().map(_groupCard),
         ],
       ),
     );
   }
 
-  Widget _itemCard(CartItem item) {
-    final p = item.product;
+  List<List<CartItem>> _groups() {
+    final groups = <int, List<CartItem>>{};
+    for (final item in _cart!.items) {
+      groups.putIfAbsent(item.sellerId, () => []).add(item);
+    }
+    return groups.values.toList();
+  }
+
+  Widget _groupCard(List<CartItem> items) {
+    final first = items.first;
+    final allSelected = items.every((item) => item.selected);
+    final subtotal = items.where((item) => item.selected).fold(0, (sum, item) => sum + item.subtotal);
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 16),
       child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(4, 4, 12, 12),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Checkbox(
-              value: item.selected,
-              onChanged: _busy || !p.isAvailable ? null : (value) => _select(item, value ?? false),
-            ),
-            GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ProductDetailPage(productId: p.id)),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: SizedBox(
-                  width: 72,
-                  height: 72,
-                  child: ProductImage(url: Api.imageUrl(p.imageUrl), name: p.name, fontSize: 28),
+            Row(
+              children: [
+                Checkbox(
+                  value: allSelected,
+                  onChanged: _busy ? null : (value) => _selectSeller(first.sellerId, value ?? false),
                 ),
-              ),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => SellerStorePage(username: first.seller)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.storefront_outlined, size: 18, color: MarketColors.brandSoft),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            first.product.merchant,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, size: 18, color: MarketColors.muted),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(p.merchant, style: const TextStyle(color: MarketColors.muted, fontSize: 12)),
-                  Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(
-                    "${rupiah(p.price)} / ${p.unit}",
-                    style: const TextStyle(color: MarketColors.brandSoft),
-                  ),
-                  if (!p.isAvailable)
-                    const Text("Stok habis", style: TextStyle(color: MarketColors.danger, fontSize: 12)),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      QuantityStepper(
-                        value: item.quantity,
-                        min: p.minOrder,
-                        max: p.stock < item.quantity ? item.quantity : p.stock,
-                        onChanged: (value) => _updateQuantity(item, value),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline, color: MarketColors.muted),
-                        onPressed: _busy ? null : () => _remove(item),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            const Divider(height: 8),
+            ...items.map(_itemRow),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text("Subtotal ${rupiah(subtotal)}", style: const TextStyle(color: MarketColors.muted)),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _itemRow(CartItem item) {
+    final p = item.product;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Checkbox(
+            value: item.selected,
+            onChanged: _busy || !p.isAvailable ? null : (value) => _select(item, value ?? false),
+          ),
+          GestureDetector(
+            onTap: () =>
+                Navigator.push(context, MaterialPageRoute(builder: (context) => ProductDetailPage(productId: p.id))),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 72,
+                height: 72,
+                child: ProductImage(url: Api.imageUrl(p.imageUrl), name: p.name, fontSize: 28),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text("${rupiah(p.price)} / ${p.unit}", style: const TextStyle(color: MarketColors.brandSoft)),
+                if (!p.isAvailable)
+                  const Text("Stok habis", style: TextStyle(color: MarketColors.danger, fontSize: 12)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    QuantityStepper(
+                      value: item.quantity,
+                      min: p.minOrder,
+                      max: p.stock < item.quantity ? item.quantity : p.stock,
+                      onChanged: (value) => _updateQuantity(item, value),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline, color: MarketColors.muted),
+                      onPressed: _busy ? null : () => _remove(item),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

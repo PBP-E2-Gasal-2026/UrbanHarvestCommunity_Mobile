@@ -146,6 +146,7 @@ class CartApiTests(ApiTestCase):
         self.assertEqual(cart['total'], 2 * 25000 + 15000)
         self.assertEqual((cart['count'], cart['selected_count']), (3, 3))
         self.assertEqual(cart['items'][0]['product']['merchant'], 'budi')
+        self.assertEqual((cart['items'][0]['seller'], cart['items'][0]['seller_id']), ('budi', self.seller.pk))
 
     def test_add_rejects_invalid_purchases(self):
         cases = [

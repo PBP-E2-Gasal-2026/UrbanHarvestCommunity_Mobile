@@ -7,6 +7,8 @@ class OrderItem {
   final int subtotal;
   final String pickupLocation;
   final bool canReview;
+  final int? reviewRating;
+  final String reviewComment;
 
   OrderItem({
     required this.id,
@@ -17,18 +19,22 @@ class OrderItem {
     required this.subtotal,
     required this.pickupLocation,
     required this.canReview,
+    this.reviewRating,
+    this.reviewComment = "",
   });
 
   factory OrderItem.fromJson(Map<String, dynamic> json) => OrderItem(
-        id: json["id"],
-        productId: json["product_id"],
-        productName: json["product_name"],
-        price: json["price"],
-        quantity: json["quantity"],
-        subtotal: json["subtotal"],
-        pickupLocation: json["pickup_location"] ?? "",
-        canReview: json["can_review"] ?? false,
-      );
+    id: json["id"],
+    productId: json["product_id"],
+    productName: json["product_name"],
+    price: json["price"],
+    quantity: json["quantity"],
+    subtotal: json["subtotal"],
+    pickupLocation: json["pickup_location"] ?? "",
+    canReview: json["can_review"] ?? false,
+    reviewRating: json["review"]?["rating"],
+    reviewComment: json["review"]?["comment"] ?? "",
+  );
 }
 
 class Order {
@@ -59,16 +65,16 @@ class Order {
   });
 
   factory Order.fromJson(Map<String, dynamic> json) => Order(
-        id: json["id"],
-        status: json["status"],
-        statusLabel: json["status_label"],
-        note: json["note"] ?? "",
-        cancelReason: json["cancel_reason"] ?? "",
-        total: json["total"],
-        createdAt: json["created_at"] ?? "",
-        buyer: json["buyer"],
-        seller: json["seller"],
-        actions: List<String>.from(json["actions"] ?? []),
-        items: (json["items"] as List).map((e) => OrderItem.fromJson(e)).toList(),
-      );
+    id: json["id"],
+    status: json["status"],
+    statusLabel: json["status_label"],
+    note: json["note"] ?? "",
+    cancelReason: json["cancel_reason"] ?? "",
+    total: json["total"],
+    createdAt: json["created_at"] ?? "",
+    buyer: json["buyer"],
+    seller: json["seller"],
+    actions: List<String>.from(json["actions"] ?? []),
+    items: (json["items"] as List).map((e) => OrderItem.fromJson(e)).toList(),
+  );
 }

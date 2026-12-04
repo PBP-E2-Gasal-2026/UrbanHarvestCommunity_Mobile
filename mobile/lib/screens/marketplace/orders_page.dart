@@ -3,6 +3,7 @@ import "../../models/order.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "product_detail_page.dart";
 
 const statusTabs = {
   "": "Semua",
@@ -361,6 +362,21 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     "Ambil di: ${item.pickupLocation}",
                     style: const TextStyle(color: MarketColors.muted, fontSize: 12),
                   ),
+                  if (item.reviewRating != null) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        StarRow(rating: item.reviewRating!),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            item.reviewComment,
+                            style: const TextStyle(color: MarketColors.muted, fontSize: 13),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   if (item.canReview)
                     Align(
                       alignment: Alignment.centerRight,
