@@ -3,7 +3,9 @@ import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "../../widgets/product_card.dart";
 import "cart_page.dart";
+import "product_form_page.dart";
 import "seller_store_page.dart";
 
 class ProductDetailPage extends StatefulWidget {
@@ -21,6 +23,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   int _quantity = 1;
   int _photoIndex = 0;
   bool _sending = false;
+  bool _isOwner = false;
 
   @override
   void initState() {
@@ -32,13 +35,36 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     try {
       final data = await Api.get("/marketplace/api/products/${widget.productId}/");
       final product = Product.fromJson(data);
+      final username = await Api.getUsername();
       setState(() {
         _product = product;
         _quantity = product.minOrder;
+        _isOwner = username != null && username == product.seller;
       });
     } catch (e) {
       setState(() => _error = e.toString());
     }
+  }
+
+  Future<void> _edit() async {
+    try {
+      final data = await Api.get("/marketplace/api/my-products/${widget.productId}/");
+      if (!mounted) return;
+      final saved = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (context) => ProductFormPage(product: Product.fromJson(data))),
+      );
+      if (saved == true) _load();
+    } catch (e) {
+      if (mounted) showMessage(context, e.toString(), error: true);
+    }
+  }
+
+  void _openProduct(Product product) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => ProductDetailPage(productId: product.id)),
+    );
   }
 
   Future<void> _addToCart({bool buyNow = false}) async {
@@ -197,10 +223,86 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 p.description.isEmpty ? "Produk segar dari kebun urban." : p.description,
                 style: const TextStyle(color: MarketColors.body, height: 1.5),
               ),
+              const SizedBox(height: 24),
+              _reviews(p),
             ],
           ),
         ),
+        if (p.sellerProducts.isNotEmpty) _related("Produk lain dari ${p.merchant}", p.sellerProducts),
+        if (p.similarProducts.isNotEmpty) _related("Produk serupa", p.similarProducts),
+        const SizedBox(height: 16),
       ],
+    );
+  }
+
+  Widget _reviews(Product p) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Ulasan (${p.ratingCount})", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        if (p.reviews.isEmpty)
+          const Text("Belum ada ulasan untuk produk ini.", style: TextStyle(color: MarketColors.muted))
+        else
+          ...p.reviews.map(
+            (r) => Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: MarketColors.surface2,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(r.buyer, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      const Spacer(),
+                      Text(tanggal(r.createdAt), style: const TextStyle(color: MarketColors.muted, fontSize: 12)),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  StarRow(rating: r.rating),
+                  if (r.comment.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(r.comment, style: const TextStyle(color: MarketColors.body)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _related(String title, List<Product> products) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 230,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: products.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 12),
+              itemBuilder: (context, index) => SizedBox(
+                width: 165,
+                child: ProductCard(product: products[index], onTap: () => _openProduct(products[index])),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -222,6 +324,18 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   Widget _bottomBar() {
     final p = _product!;
+    if (_isOwner) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ElevatedButton.icon(
+            onPressed: _edit,
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text("Edit Produk"),
+          ),
+        ),
+      );
+    }
     if (!p.isAvailable) {
       return const SafeArea(
         child: Padding(
@@ -306,6 +420,28 @@ class QuantityStepper extends StatelessWidget {
             onPressed: value < max ? () => onChanged(value + 1) : null,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class StarRow extends StatelessWidget {
+  final int rating;
+  final double size;
+
+  const StarRow({super.key, required this.rating, this.size = 16});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(
+        5,
+        (i) => Icon(
+          i < rating ? Icons.star_rounded : Icons.star_outline_rounded,
+          size: size,
+          color: Colors.amber,
+        ),
       ),
     );
   }

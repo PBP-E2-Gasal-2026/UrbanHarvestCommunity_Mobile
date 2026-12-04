@@ -19,6 +19,20 @@ class Api {
     return prefs.getString("token");
   }
 
+  static String? _username;
+
+  static Future<String?> getUsername() async {
+    if (_username != null) return _username;
+    if (await getToken() == null) return null;
+    try {
+      final data = await get("/auth/api/profile/");
+      _username = data["username"];
+    } catch (_) {
+      return null;
+    }
+    return _username;
+  }
+
   static Future<Map<String, String>> _headers() async {
     final headers = {"Content-Type": "application/json"};
     final token = await getToken();

@@ -14,6 +14,22 @@ class Category {
       );
 }
 
+class Review {
+  final String buyer;
+  final int rating;
+  final String comment;
+  final String createdAt;
+
+  Review({required this.buyer, required this.rating, required this.comment, required this.createdAt});
+
+  factory Review.fromJson(Map<String, dynamic> json) => Review(
+        buyer: json["buyer"] ?? "",
+        rating: json["rating"],
+        comment: json["comment"] ?? "",
+        createdAt: json["created_at"] ?? "",
+      );
+}
+
 class Product {
   final int id;
   final String name;
@@ -39,6 +55,9 @@ class Product {
   final int soldCount;
   final double? ratingAvg;
   final int ratingCount;
+  final List<Review> reviews;
+  final List<Product> sellerProducts;
+  final List<Product> similarProducts;
 
   Product({
     required this.id,
@@ -65,6 +84,9 @@ class Product {
     this.soldCount = 0,
     this.ratingAvg,
     this.ratingCount = 0,
+    this.reviews = const [],
+    this.sellerProducts = const [],
+    this.similarProducts = const [],
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -92,5 +114,14 @@ class Product {
         soldCount: json["sold_count"] ?? 0,
         ratingAvg: (json["rating_avg"] as num?)?.toDouble(),
         ratingCount: json["rating_count"] ?? 0,
+        reviews: json["reviews"] == null
+            ? []
+            : (json["reviews"] as List).map((e) => Review.fromJson(e)).toList(),
+        sellerProducts: json["seller_products"] == null
+            ? []
+            : (json["seller_products"] as List).map((e) => Product.fromJson(e)).toList(),
+        similarProducts: json["similar_products"] == null
+            ? []
+            : (json["similar_products"] as List).map((e) => Product.fromJson(e)).toList(),
       );
 }
