@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:material_ui/material_ui.dart";
 import "../../models/product.dart";
 import "../../utils/api.dart";
@@ -15,25 +16,80 @@ class SellerStorePage extends StatefulWidget {
 }
 
 class _SellerStorePageState extends State<SellerStorePage> {
+  final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  Timer? _debounce;
   Map<String, dynamic>? _data;
   List<Product> _products = [];
+  String _category = "";
+  String _sort = "popular";
+  int _page = 1;
+  int _numPages = 1;
+  bool _loadingMore = false;
   String? _error;
+
+  final Map<String, String> _sortOptions = {
+    "popular": "Terlaris",
+    "newest": "Terbaru",
+    "price_asc": "Harga terendah",
+    "price_desc": "Harga tertinggi",
+  };
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels > _scrollController.position.maxScrollExtent - 400) {
+        _loadMore();
+      }
+    });
     _load();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Map<String, dynamic> _query(int page) {
+    final query = <String, dynamic>{"sort": _sort, "page": page};
+    if (_searchController.text.trim().isNotEmpty) query["q"] = _searchController.text.trim();
+    if (_category.isNotEmpty) query["category"] = _category;
+    return query;
   }
 
   Future<void> _load() async {
     try {
-      final data = await Api.get("/marketplace/api/sellers/${widget.username}/");
+      final data = await Api.get("/marketplace/api/sellers/${widget.username}/", _query(1));
       setState(() {
         _data = data;
         _products = (data["results"] as List).map((e) => Product.fromJson(e)).toList();
+        _page = data["page"];
+        _numPages = data["num_pages"];
+        _error = null;
       });
     } catch (e) {
       setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || _page >= _numPages) return;
+    setState(() => _loadingMore = true);
+    try {
+      final data = await Api.get("/marketplace/api/sellers/${widget.username}/", _query(_page + 1));
+      setState(() {
+        _products.addAll((data["results"] as List).map((e) => Product.fromJson(e)));
+        _page = data["page"];
+        _numPages = data["num_pages"];
+      });
+    } catch (e) {
+      if (mounted) showMessage(context, e.toString(), error: true);
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
     }
   }
 
@@ -56,7 +112,10 @@ class _SellerStorePageState extends State<SellerStorePage> {
     final name = merchant != null ? merchant["name"] : _data!["seller"];
     final rating = _data!["rating_avg"];
 
+    final categories = _data!["categories"] as List;
+
     return CustomScrollView(
+      controller: _scrollController,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -117,8 +176,54 @@ class _SellerStorePageState extends State<SellerStorePage> {
                 Row(
                   children: [
                     _stat("${_data!["product_count"]}", "Produk"),
+                    _stat("${_data!["available_count"]}", "Tersedia"),
                     _stat("${_data!["sold_total"]}", "Terjual"),
                     _stat(rating == null ? "-" : (rating as num).toStringAsFixed(1), "Rating"),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _searchController,
+                  onChanged: (_) {
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 400), _load);
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Cari di toko ini",
+                    prefixIcon: const Icon(Icons.search, color: MarketColors.muted),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _chip("Semua", ""),
+                      ...categories.map((c) => _chip(c["name"], c["slug"])),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    Text("${_data!["count"]} produk", style: const TextStyle(color: MarketColors.muted)),
+                    const Spacer(),
+                    DropdownButton<String>(
+                      value: _sort,
+                      underline: const SizedBox(),
+                      dropdownColor: MarketColors.surface2,
+                      items: _sortOptions.entries
+                          .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+                          .toList(),
+                      onChanged: (value) {
+                        setState(() => _sort = value!);
+                        _load();
+                      },
+                    ),
                   ],
                 ),
               ],
@@ -127,7 +232,8 @@ class _SellerStorePageState extends State<SellerStorePage> {
         ),
         if (_products.isEmpty)
           const SliverFillRemaining(
-            child: Center(child: Text("Belum ada produk.", style: TextStyle(color: MarketColors.muted))),
+            hasScrollBody: false,
+            child: Center(child: Text("Produk tidak ditemukan.", style: TextStyle(color: MarketColors.muted))),
           )
         else
           SliverPadding(
@@ -153,7 +259,31 @@ class _SellerStorePageState extends State<SellerStorePage> {
               ),
             ),
           ),
+        if (_loadingMore)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _chip(String label, String slug) {
+    final selected = _category == slug;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        labelStyle: TextStyle(color: selected ? MarketColors.surface : Colors.white),
+        onSelected: (_) {
+          setState(() => _category = slug);
+          _load();
+        },
+      ),
     );
   }
 
