@@ -219,10 +219,16 @@ def seller_store_view(request, username):
 def search_api(request):
     products, params = search_products(request.query_params)
     limit = min(int(request.query_params['limit']), 50) if request.query_params.get('limit', '').isdigit() else 20
+    page = int(request.query_params['page']) if request.query_params.get('page', '').isdigit() else 1
+    page = max(page, 1)
+    count = products.count()
+    start = (page - 1) * limit
     return Response({
         'params': params,
-        'count': products.count(),
-        'results': [serialize_product(p) for p in products[:limit]],
+        'count': count,
+        'page': page,
+        'num_pages': max((count + limit - 1) // limit, 1),
+        'results': [serialize_product(p) for p in products[start:start + limit]],
     })
 
 
@@ -245,7 +251,21 @@ def product_api(request, pk):
         'sold_count': product.sold_count,
         'rating_avg': round(product.rating_avg, 1) if product.rating_avg is not None else None,
         'rating_count': product.rating_count,
+        'reviews': [{
+            'buyer': review.buyer.username,
+            'rating': review.rating,
+            'comment': review.comment,
+            'created_at': review.created_at,
+        } for review in product.reviews.select_related('buyer')[:10]],
     })
+    others = Product.objects.active().exclude(pk=product.pk).select_related('category', 'seller', 'seller__merchant')
+    data['seller_products'] = [
+        serialize_product(p) for p in others.filter(seller=product.seller).in_stock_first('-created_at')[:RELATED_LIMIT]
+    ]
+    data['similar_products'] = [
+        serialize_product(p) for p in others.filter(category=product.category).exclude(seller=product.seller)
+        .in_stock_first('-created_at')[:RELATED_LIMIT]
+    ]
     return Response(data)
 
 

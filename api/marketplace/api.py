@@ -211,6 +211,13 @@ def api_cart_select(request):
 # ----------------------------------------------------------------------- pesanan
 
 
+def _review_data(item):
+    review = getattr(item, 'review', None)
+    if review is None:
+        return None
+    return {'rating': review.rating, 'comment': review.comment, 'created_at': review.created_at}
+
+
 def _order_data(order, user):
     items = list(order.items.all())
     return {
@@ -229,6 +236,7 @@ def _order_data(order, user):
             'id': item.pk, 'product_id': item.product_id, 'product_name': item.product_name,
             'price': item.price, 'quantity': item.quantity, 'subtotal': item.subtotal,
             'pickup_location': item.pickup_location, 'can_review': cart.can_review(item, user),
+            'review': _review_data(item),
         } for item in items],
     }
 
@@ -238,7 +246,7 @@ def _order_list(request, orders):
     counts = {key: orders.filter(status=key).count() for key, _ in ORDER_TABS if key}
     if status in counts:
         orders = orders.filter(status=status)
-    orders = orders.select_related('buyer', 'seller').prefetch_related('items')
+    orders = orders.select_related('buyer', 'seller').prefetch_related('items__review')
     return Response({'orders': [_order_data(o, request.user) for o in orders], 'counts': counts})
 
 

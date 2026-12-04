@@ -286,3 +286,37 @@ class OrderApiTests(ApiTestCase):
         item = self.order().items.get()
 
         self.assertEqual(self.send('post', f'reviews/{item.pk}/', self.buyer, {'rating': 5}).status_code, 400)
+
+
+class ProductDetailApiTests(ApiTestCase):
+    def test_detail_has_reviews_and_related_products(self):
+        order = self.order(status=Order.COMPLETED)
+        Review.objects.create(order_item=order.items.get(), product=self.tomat, buyer=self.buyer, rating=4, comment='Manis')
+        Product.objects.create(seller=self.rival, category=self.sayuran, name='Selada', price=7000, stock=3, location='Bogor')
+
+        data = self.send('get', f'products/{self.tomat.pk}/').json()
+
+        self.assertEqual(data['seller'], 'budi')
+        self.assertEqual([(r['buyer'], r['rating'], r['comment']) for r in data['reviews']], [('tono', 4, 'Manis')])
+        self.assertNotIn('Tomat Cherry', [p['name'] for p in data['seller_products']])
+        self.assertNotIn('Tomat Lama', [p['name'] for p in data['seller_products']])
+        self.assertEqual([p['name'] for p in data['similar_products']], ['Selada'])
+
+    def test_search_pagination(self):
+        first = self.client.get(API + 'search/', {'limit': 2}).json()
+        second = self.client.get(API + 'search/', {'limit': 2, 'page': 2}).json()
+
+        self.assertEqual((first['count'], first['num_pages'], first['page']), (3, 2, 1))
+        self.assertEqual(len(first['results']), 2)
+        self.assertEqual(len(second['results']), 1)
+        self.assertNotIn(second['results'][0]['id'], [p['id'] for p in first['results']])
+
+    def test_order_detail_shows_given_review(self):
+        order = self.order(status=Order.COMPLETED)
+        item = order.items.get()
+        self.assertIsNone(self.send('get', f'orders/{order.pk}/', self.buyer).json()['items'][0]['review'])
+
+        self.send('post', f'reviews/{item.pk}/', self.buyer, {'rating': 5, 'comment': 'Segar'})
+        review = self.send('get', f'orders/{order.pk}/', self.buyer).json()['items'][0]['review']
+
+        self.assertEqual((review['rating'], review['comment']), (5, 'Segar'))
