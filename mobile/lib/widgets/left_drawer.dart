@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+
 import "../screens/landing.dart";
 import "../screens/marketplace.dart";
 import "../screens/map.dart";
@@ -12,10 +13,7 @@ class LeftDrawer extends StatelessWidget {
 
   void _pindah(BuildContext context, Widget page) {
     Navigator.pop(context);
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => page));
   }
 
   @override
@@ -25,25 +23,16 @@ class LeftDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           const DrawerHeader(
-            decoration: BoxDecoration(
-              color: Color(0xFF059669),
-            ),
+            decoration: BoxDecoration(color: Color(0xFF059669)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
                   "Urban Harvest",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
                 ),
-                Text(
-                  "Community",
-                  style: TextStyle(color: Colors.white70),
-                ),
+                Text("Community", style: TextStyle(color: Colors.white70)),
               ],
             ),
           ),

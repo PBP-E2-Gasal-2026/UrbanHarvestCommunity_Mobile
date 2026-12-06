@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+
 import "../../models/order.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
@@ -48,11 +49,11 @@ class StatusBadge extends StatelessWidget {
     final color = statusColor(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(999),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        label,
+        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
       ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -98,10 +99,9 @@ class _OrdersPageState extends State<OrdersPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
-        appBar: AppBar(title: Text(widget.sales ? "Penjualan" : "Pesanan Saya")),
+        appBar: AppBar(flexibleSpace: const GlassBlur(), title: Text(widget.sales ? "Penjualan" : "Pesanan Saya")),
         body: Column(
           children: [
             SizedBox(
@@ -139,7 +139,9 @@ class _OrdersPageState extends State<OrdersPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) return Center(child: Text(_error!, textAlign: TextAlign.center));
     if (_orders.isEmpty) {
-      return const Center(child: Text("Belum ada pesanan.", style: TextStyle(color: MarketColors.muted)));
+      return const Center(
+        child: Text("Belum ada pesanan.", style: TextStyle(color: MarketColors.muted)),
+      );
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -254,7 +256,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       builder: (context) => Theme(
         data: marketTheme,
         child: AlertDialog(
-          backgroundColor: MarketColors.surface2,
           title: Text(title),
           content: TextField(
             controller: controller,
@@ -263,10 +264,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text("Kembali")),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: const Text("Kirim"),
-            ),
+            ElevatedButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text("Kirim")),
           ],
         ),
       ),
@@ -286,10 +284,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
-        appBar: AppBar(title: Text("Pesanan #${widget.orderId}")),
+        appBar: AppBar(flexibleSpace: const GlassBlur(), title: Text("Pesanan #${widget.orderId}")),
         body: _body(),
       ),
     );
@@ -326,10 +323,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ],
                 if (order.cancelReason.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    "Alasan batal: ${order.cancelReason}",
-                    style: const TextStyle(color: MarketColors.danger),
-                  ),
+                  Text("Alasan batal: ${order.cancelReason}", style: const TextStyle(color: MarketColors.danger)),
                 ],
               ],
             ),
@@ -354,10 +348,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       Text(rupiah(item.subtotal)),
                     ],
                   ),
-                  Text(
-                    "${item.quantity} x ${rupiah(item.price)}",
-                    style: const TextStyle(color: MarketColors.muted),
-                  ),
+                  Text("${item.quantity} x ${rupiah(item.price)}", style: const TextStyle(color: MarketColors.muted)),
                   Text(
                     "Ambil di: ${item.pickupLocation}",
                     style: const TextStyle(color: MarketColors.muted, fontSize: 12),
@@ -456,7 +447,6 @@ class _ReviewDialogState extends State<ReviewDialog> {
     return Theme(
       data: marketTheme,
       child: AlertDialog(
-        backgroundColor: MarketColors.surface2,
         title: Text("Ulas ${widget.item.productName}"),
         content: Column(
           mainAxisSize: MainAxisSize.min,

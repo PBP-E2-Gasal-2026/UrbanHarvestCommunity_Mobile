@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+
 import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
@@ -56,7 +57,6 @@ class _MyProductsPageState extends State<MyProductsPage> {
       builder: (context) => Theme(
         data: marketTheme,
         child: AlertDialog(
-          backgroundColor: MarketColors.surface2,
           title: const Text("Hapus produk?"),
           content: Text("${product.name} akan dihapus permanen."),
           actions: [
@@ -89,12 +89,12 @@ class _MyProductsPageState extends State<MyProductsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: DefaultTabController(
         length: 2,
         child: Scaffold(
           appBar: AppBar(
+            flexibleSpace: const GlassBlur(),
             title: const Text("Produk Saya"),
             bottom: TabBar(
               indicatorColor: MarketColors.brandSoft,
@@ -118,8 +118,8 @@ class _MyProductsPageState extends State<MyProductsPage> {
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
-                  ? Center(child: Text(_error!, textAlign: TextAlign.center))
-                  : TabBarView(children: [_list(_active), _list(_archived)]),
+              ? Center(child: Text(_error!, textAlign: TextAlign.center))
+              : TabBarView(children: [_list(_active), _list(_archived)]),
         ),
       ),
     );
@@ -127,7 +127,9 @@ class _MyProductsPageState extends State<MyProductsPage> {
 
   Widget _list(List<Product> products) {
     if (products.isEmpty) {
-      return const Center(child: Text("Belum ada produk.", style: TextStyle(color: MarketColors.muted)));
+      return const Center(
+        child: Text("Belum ada produk.", style: TextStyle(color: MarketColors.muted)),
+      );
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -156,16 +158,10 @@ class _MyProductsPageState extends State<MyProductsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        Text(
-                          "${rupiah(p.price)} / ${p.unit}",
-                          style: const TextStyle(color: MarketColors.brandSoft),
-                        ),
+                        Text("${rupiah(p.price)} / ${p.unit}", style: const TextStyle(color: MarketColors.brandSoft)),
                         Text(
                           p.stock > 0 ? "Stok ${p.stock}" : "Stok habis",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: p.stock > 0 ? MarketColors.muted : MarketColors.danger,
-                          ),
+                          style: TextStyle(fontSize: 12, color: p.stock > 0 ? MarketColors.muted : MarketColors.danger),
                         ),
                       ],
                     ),

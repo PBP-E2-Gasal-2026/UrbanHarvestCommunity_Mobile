@@ -90,10 +90,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
         appBar: AppBar(
+          flexibleSpace: const GlassBlur(),
           title: const Text("Detail Produk"),
           actions: [
             IconButton(

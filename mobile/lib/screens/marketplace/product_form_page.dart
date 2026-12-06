@@ -334,10 +334,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
-        appBar: AppBar(title: Text(_isEdit ? "Edit Produk" : "Tambah Produk")),
+        appBar: AppBar(flexibleSpace: const GlassBlur(), title: Text(_isEdit ? "Edit Produk" : "Tambah Produk")),
         body: Form(
           key: _formKey,
           child: ListView(

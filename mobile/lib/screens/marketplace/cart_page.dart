@@ -81,7 +81,6 @@ class _CartPageState extends State<CartPage> {
       builder: (context) => Theme(
         data: marketTheme,
         child: AlertDialog(
-          backgroundColor: MarketColors.surface2,
           title: const Text("Buat Pesanan"),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -127,10 +126,9 @@ class _CartPageState extends State<CartPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
-        appBar: AppBar(title: const Text("Keranjang")),
+        appBar: AppBar(flexibleSpace: const GlassBlur(), title: const Text("Keranjang")),
         body: _body(),
         bottomNavigationBar: _cart == null || _cart!.items.isEmpty ? null : _bottomBar(),
       ),

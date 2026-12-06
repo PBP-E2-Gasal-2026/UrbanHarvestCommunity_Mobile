@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+
 import "../widgets/left_drawer.dart";
 
 class Community extends StatelessWidget {
@@ -7,13 +8,9 @@ class Community extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Community"),
-      ),
+      appBar: AppBar(title: const Text("Community")),
       drawer: const LeftDrawer(),
-      body: const Center(
-        child: Text("Welcome to the Community!"),
-      ),
+      body: const Center(child: Text("Welcome to the Community!")),
     );
   }
 }

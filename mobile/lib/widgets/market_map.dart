@@ -1,6 +1,7 @@
 import "package:flutter_map/flutter_map.dart";
 import "package:latlong2/latlong.dart";
 import "package:material_ui/material_ui.dart";
+
 import "market_theme.dart";
 
 final defaultCenter = LatLng(-6.3628, 106.8269);
@@ -38,6 +39,9 @@ Marker pinAt(LatLng point, {bool active = true, VoidCallback? onTap}) {
     width: 40,
     height: 40,
     alignment: Alignment.topCenter,
-    child: GestureDetector(onTap: onTap, child: PinMarker(active: active)),
+    child: GestureDetector(
+      onTap: onTap,
+      child: PinMarker(active: active),
+    ),
   );
 }
