@@ -140,22 +140,15 @@ class _CartPageState extends State<CartPage> {
     if (_error != null) return Center(child: Text(_error!, textAlign: TextAlign.center));
     if (_cart == null) return const Center(child: CircularProgressIndicator());
     if (_cart!.items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.shopping_bag_outlined, size: 64, color: MarketColors.muted),
-            const SizedBox(height: 12),
-            const Text("Keranjangmu masih kosong.", style: TextStyle(color: MarketColors.muted)),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.popUntil(context, (route) => route.isFirst);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
-              },
-              child: const Text("Jelajahi marketplace"),
-            ),
-          ],
+      return EmptyState(
+        icon: Icons.shopping_bag_outlined,
+        message: "Keranjangmu masih kosong.",
+        action: OutlinedButton(
+          onPressed: () {
+            Navigator.popUntil(context, (route) => route.isFirst);
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
+          },
+          child: const Text("Jelajahi marketplace"),
         ),
       );
     }

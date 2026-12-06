@@ -353,6 +353,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(flexibleSpace: const GlassBlur(), title: Text(_isEdit ? "Edit Produk" : "Tambah Produk")),
+        bottomNavigationBar: GlassBar(
+          child: ElevatedButton(onPressed: _saving ? null : _save, child: Text(_saving ? "Menyimpan..." : "Simpan")),
+        ),
         body: Form(
           key: _formKey,
           child: ListView(
@@ -488,8 +491,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 activeThumbColor: MarketColors.brandSoft,
                 onChanged: (value) => setState(() => _isActive = value),
               ),
-              const SizedBox(height: 8),
-              ElevatedButton(onPressed: _saving ? null : _save, child: Text(_saving ? "Menyimpan..." : "Simpan")),
             ],
           ),
         ),

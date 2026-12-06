@@ -140,7 +140,7 @@ class _OrdersPageState extends State<OrdersPage> {
     if (_error != null) return Center(child: Text(_error!, textAlign: TextAlign.center));
     if (_orders.isEmpty) {
       return const Center(
-        child: Text("Belum ada pesanan.", style: TextStyle(color: MarketColors.muted)),
+        child: EmptyState(icon: Icons.receipt_long_outlined, message: "Belum ada pesanan."),
       );
     }
     return RefreshIndicator(

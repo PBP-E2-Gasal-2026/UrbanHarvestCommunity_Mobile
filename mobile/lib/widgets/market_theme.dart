@@ -112,6 +112,19 @@ final ThemeData marketTheme = ThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
   ),
   dividerColor: MarketColors.line,
+  dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: 0.08), thickness: 1),
+  tabBarTheme: TabBarThemeData(
+    labelColor: Colors.white,
+    unselectedLabelColor: MarketColors.muted,
+    dividerColor: Colors.transparent,
+    indicatorSize: TabBarIndicatorSize.tab,
+    labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+    indicator: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+    ),
+  ),
 );
 
 void showMessage(BuildContext context, String message, {bool error = false}) {
@@ -240,6 +253,40 @@ class GlassBar extends StatelessWidget {
             top: false,
             child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: child),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  const EmptyState({super.key, required this.icon, required this.message, this.action});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Glass(
+              radius: 999,
+              padding: const EdgeInsets.all(22),
+              child: Icon(icon, size: 36, color: MarketColors.brandSoft),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: MarketColors.muted),
+            ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
+          ],
         ),
       ),
     );

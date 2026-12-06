@@ -114,9 +114,8 @@ class _MyProductsPageState extends State<MyProductsPage> {
               ),
             ],
             bottom: TabBar(
-              indicatorColor: MarketColors.brandSoft,
-              labelColor: Colors.white,
-              unselectedLabelColor: MarketColors.muted,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              splashBorderRadius: BorderRadius.circular(999),
               tabs: [
                 Tab(text: "Aktif (${_active.length})"),
                 Tab(text: "Diarsipkan (${_archived.length})"),
@@ -145,7 +144,7 @@ class _MyProductsPageState extends State<MyProductsPage> {
   Widget _list(List<Product> products) {
     if (products.isEmpty) {
       return const Center(
-        child: Text("Belum ada produk.", style: TextStyle(color: MarketColors.muted)),
+        child: EmptyState(icon: Icons.inventory_2_outlined, message: "Belum ada produk."),
       );
     }
     return RefreshIndicator(
