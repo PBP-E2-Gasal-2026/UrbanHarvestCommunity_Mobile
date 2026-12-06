@@ -7,7 +7,7 @@ from .models import CartItem, Category, Order, OrderItem, Product, ProductImage,
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ['name', 'slug']
+        fields = ('name', 'slug')
 
 
 class FacetSerializer(serializers.ModelSerializer):
@@ -15,7 +15,7 @@ class FacetSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ['id', 'name', 'slug', 'count']
+        fields = ('id', 'name', 'slug', 'count')
 
 
 class CoordinateField(serializers.Field):
@@ -34,10 +34,10 @@ class ProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = [
+        fields = (
             'id', 'name', 'description', 'image_url', 'price', 'unit', 'stock', 'min_order', 'is_available',
             'category', 'merchant', 'location', 'latitude', 'longitude', 'updated_at',
-        ]
+        )
 
     def get_updated_at(self, product):
         return product.updated_at.isoformat()
@@ -48,16 +48,17 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductImage
-        fields = ['id', 'url']
+        fields = ('id', 'url')
 
 
 class ManagedProductSerializer(ProductSerializer):
     images = ProductImageSerializer(many=True)
 
     class Meta(ProductSerializer.Meta):
-        fields = ProductSerializer.Meta.fields + [
+        fields = (
+            *ProductSerializer.Meta.fields,
             'is_active', 'category_id', 'harvested_at', 'pickup_address', 'pickup_notes', 'images',
-        ]
+        )
 
 
 class StoreProductSerializer(ProductSerializer):
@@ -66,7 +67,7 @@ class StoreProductSerializer(ProductSerializer):
     rating_count = serializers.IntegerField()
 
     class Meta(ProductSerializer.Meta):
-        fields = ProductSerializer.Meta.fields + ['sold_count', 'rating_avg', 'rating_count']
+        fields = (*ProductSerializer.Meta.fields, 'sold_count', 'rating_avg', 'rating_count')
 
 
 class ProductReviewSerializer(serializers.ModelSerializer):
@@ -74,7 +75,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Review
-        fields = ['buyer', 'rating', 'comment', 'created_at']
+        fields = ('buyer', 'rating', 'comment', 'created_at')
 
 
 class CartItemSerializer(serializers.ModelSerializer):
@@ -85,13 +86,13 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CartItem
-        fields = ['id', 'quantity', 'selected', 'subtotal', 'seller_id', 'seller', 'product']
+        fields = ('id', 'quantity', 'selected', 'subtotal', 'seller_id', 'seller', 'product')
 
 
 class ItemReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = ['rating', 'comment', 'created_at']
+        fields = ('rating', 'comment', 'created_at')
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -101,10 +102,10 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = [
+        fields = (
             'id', 'product_id', 'product_name', 'price', 'quantity', 'subtotal', 'pickup_location',
             'can_review', 'review',
-        ]
+        )
 
     def get_can_review(self, item):
         return cart.can_review(item, self.context['user'])
@@ -123,10 +124,10 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = [
+        fields = (
             'id', 'status', 'status_label', 'note', 'cancel_reason', 'total', 'created_at', 'updated_at',
             'buyer', 'seller', 'actions', 'items',
-        ]
+        )
 
     def get_actions(self, order):
         return cart.allowed_actions(order, self.context['user'])
