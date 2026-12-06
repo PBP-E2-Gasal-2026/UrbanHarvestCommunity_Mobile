@@ -1,8 +1,12 @@
 import "package:material_ui/material_ui.dart";
+
 import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "seller_store_page.dart";
+import "sales_page.dart";
+import "product_detail_page.dart";
 import "product_form_page.dart";
 
 class MyProductsPage extends StatefulWidget {
@@ -56,7 +60,6 @@ class _MyProductsPageState extends State<MyProductsPage> {
       builder: (context) => Theme(
         data: marketTheme,
         child: AlertDialog(
-          backgroundColor: MarketColors.surface2,
           title: const Text("Hapus produk?"),
           content: Text("${product.name} akan dihapus permanen."),
           actions: [
@@ -87,19 +90,32 @@ class _MyProductsPageState extends State<MyProductsPage> {
     if (saved == true) _load();
   }
 
+  Future<void> _openStore() async {
+    final username = await Api.getUsername();
+    if (username == null || !mounted) return;
+    Navigator.push(context, MaterialPageRoute(builder: (context) => SellerStorePage(username: username)));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: DefaultTabController(
         length: 2,
         child: Scaffold(
           appBar: AppBar(
+            flexibleSpace: const GlassBlur(),
             title: const Text("Produk Saya"),
+            actions: [
+              IconButton(tooltip: "Lihat toko", icon: const Icon(Icons.storefront_outlined), onPressed: _openStore),
+              IconButton(
+                tooltip: "Pesanan masuk",
+                icon: const Icon(Icons.receipt_long_outlined),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SalesPage())),
+              ),
+            ],
             bottom: TabBar(
-              indicatorColor: MarketColors.brandSoft,
-              labelColor: Colors.white,
-              unselectedLabelColor: MarketColors.muted,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              splashBorderRadius: BorderRadius.circular(999),
               tabs: [
                 Tab(text: "Aktif (${_active.length})"),
                 Tab(text: "Diarsipkan (${_archived.length})"),
@@ -118,8 +134,8 @@ class _MyProductsPageState extends State<MyProductsPage> {
           body: _loading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
-                  ? Center(child: Text(_error!, textAlign: TextAlign.center))
-                  : TabBarView(children: [_list(_active), _list(_archived)]),
+              ? Center(child: Text(_error!, textAlign: TextAlign.center))
+              : TabBarView(children: [_list(_active), _list(_archived)]),
         ),
       ),
     );
@@ -127,7 +143,9 @@ class _MyProductsPageState extends State<MyProductsPage> {
 
   Widget _list(List<Product> products) {
     if (products.isEmpty) {
-      return const Center(child: Text("Belum ada produk.", style: TextStyle(color: MarketColors.muted)));
+      return const Center(
+        child: EmptyState(icon: Icons.inventory_2_outlined, message: "Belum ada produk."),
+      );
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -156,27 +174,28 @@ class _MyProductsPageState extends State<MyProductsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        Text(
-                          "${rupiah(p.price)} / ${p.unit}",
-                          style: const TextStyle(color: MarketColors.brandSoft),
-                        ),
+                        Text("${rupiah(p.price)} / ${p.unit}", style: const TextStyle(color: MarketColors.brandSoft)),
                         Text(
                           p.stock > 0 ? "Stok ${p.stock}" : "Stok habis",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: p.stock > 0 ? MarketColors.muted : MarketColors.danger,
-                          ),
+                          style: TextStyle(fontSize: 12, color: p.stock > 0 ? MarketColors.muted : MarketColors.danger),
                         ),
                       ],
                     ),
                   ),
                   PopupMenuButton<String>(
                     onSelected: (value) {
+                      if (value == "view") {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ProductDetailPage(productId: p.id)),
+                        );
+                      }
                       if (value == "edit") _openForm(p);
                       if (value == "archive") _toggleArchive(p);
                       if (value == "delete") _delete(p);
                     },
                     itemBuilder: (context) => [
+                      const PopupMenuItem(value: "view", child: Text("Lihat")),
                       const PopupMenuItem(value: "edit", child: Text("Edit")),
                       PopupMenuItem(value: "archive", child: Text(p.isActive ? "Arsipkan" : "Tampilkan lagi")),
                       if (!p.isActive) const PopupMenuItem(value: "delete", child: Text("Hapus permanen")),

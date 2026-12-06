@@ -128,8 +128,6 @@ class Product {
     similarProducts: json["similar_products"] == null
         ? []
         : (json["similar_products"] as List).map((e) => Product.fromJson(e)).toList(),
-    images: json["images"] == null
-        ? []
-        : (json["images"] as List).map((e) => ProductPhoto.fromJson(e)).toList(),
+    images: json["images"] == null ? [] : (json["images"] as List).map((e) => ProductPhoto.fromJson(e)).toList(),
   );
 }

@@ -1,8 +1,12 @@
 import "dart:async";
+
 import "package:material_ui/material_ui.dart";
+
 import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../widgets/market_theme.dart";
+import "sales_page.dart";
+import "my_products_page.dart";
 import "../../widgets/product_card.dart";
 import "product_detail_page.dart";
 
@@ -27,6 +31,7 @@ class _SellerStorePageState extends State<SellerStorePage> {
   int _numPages = 1;
   bool _loadingMore = false;
   String? _error;
+  bool _isMe = false;
 
   final Map<String, String> _sortOptions = {
     "popular": "Terlaris",
@@ -64,8 +69,10 @@ class _SellerStorePageState extends State<SellerStorePage> {
   Future<void> _load() async {
     try {
       final data = await Api.get("/marketplace/api/sellers/${widget.username}/", _query(1));
+      final me = await Api.getUsername();
       setState(() {
         _data = data;
+        _isMe = me == widget.username;
         _products = (data["results"] as List).map((e) => Product.fromJson(e)).toList();
         _page = data["page"];
         _numPages = data["num_pages"];
@@ -95,10 +102,9 @@ class _SellerStorePageState extends State<SellerStorePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
-        appBar: AppBar(title: const Text("Toko")),
+        appBar: AppBar(flexibleSpace: const GlassBlur(), title: const Text("Toko")),
         body: _body(),
       ),
     );
@@ -139,15 +145,34 @@ class _SellerStorePageState extends State<SellerStorePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                          Text(
-                            "@${_data!["seller"]}",
-                            style: const TextStyle(color: MarketColors.muted),
-                          ),
+                          Text("@${_data!["seller"]}", style: const TextStyle(color: MarketColors.muted)),
                         ],
                       ),
                     ),
                   ],
                 ),
+                if (_isMe) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const MyProductsPage())),
+                          child: const Text("Kelola produk"),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () =>
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const SalesPage())),
+                          child: const Text("Pesanan masuk"),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 if (merchant != null && merchant["description"].toString().isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(merchant["description"], style: const TextStyle(color: MarketColors.body)),
@@ -202,10 +227,7 @@ class _SellerStorePageState extends State<SellerStorePage> {
                   height: 40,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    children: [
-                      _chip("Semua", ""),
-                      ...categories.map((c) => _chip(c["name"], c["slug"])),
-                    ],
+                    children: [_chip("Semua", ""), ...categories.map((c) => _chip(c["name"], c["slug"]))],
                   ),
                 ),
                 Row(
@@ -233,7 +255,9 @@ class _SellerStorePageState extends State<SellerStorePage> {
         if (_products.isEmpty)
           const SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text("Produk tidak ditemukan.", style: TextStyle(color: MarketColors.muted))),
+            child: Center(
+              child: Text("Produk tidak ditemukan.", style: TextStyle(color: MarketColors.muted)),
+            ),
           )
         else
           SliverPadding(
@@ -250,9 +274,7 @@ class _SellerStorePageState extends State<SellerStorePage> {
                   product: _products[index],
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => ProductDetailPage(productId: _products[index].id),
-                    ),
+                    MaterialPageRoute(builder: (context) => ProductDetailPage(productId: _products[index].id)),
                   ),
                 ),
                 childCount: _products.length,

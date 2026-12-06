@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+
 import "../widgets/left_drawer.dart";
 
 class Landing extends StatelessWidget {
@@ -7,13 +8,9 @@ class Landing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Landing Page"),
-      ),
+      appBar: AppBar(title: const Text("Landing Page")),
       drawer: const LeftDrawer(),
-      body: const Center(
-        child: Text("Welcome to the Landing Page!"),
-      ),
+      body: const Center(child: Text("Welcome to the Landing Page!")),
     );
   }
 }

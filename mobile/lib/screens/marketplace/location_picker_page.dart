@@ -80,10 +80,10 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
         appBar: AppBar(
+          flexibleSpace: const GlassBlur(),
           title: const Text("Titik Pengambilan"),
           actions: [IconButton(tooltip: "Lokasi saya", icon: const Icon(Icons.my_location), onPressed: _myLocation)],
         ),

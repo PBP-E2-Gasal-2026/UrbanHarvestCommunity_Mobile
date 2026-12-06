@@ -47,6 +47,8 @@ class Api {
 
   static String imageUrl(String? url) {
     if (url == null || url.isEmpty) return "";
+    final media = url.indexOf("/media/");
+    if (url.startsWith("http") && media > 0) return baseUrl + url.substring(media);
     if (url.startsWith("http")) return url;
     return baseUrl + (url.startsWith("/") ? url : "/$url");
   }

@@ -209,8 +209,8 @@ class _MarketplaceState extends State<Marketplace> {
     final result = await showModalBottomSheet<CatalogFilter>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: MarketColors.surface2,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: const Color(0xF2171717),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (context) => Theme(
         data: marketTheme,
         child: FilterSheet(filter: _filter.copy()),
@@ -266,10 +266,10 @@ class _MarketplaceState extends State<Marketplace> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
         appBar: AppBar(
+          flexibleSpace: const GlassBlur(),
           title: const Text("Marketplace"),
           actions: [
             IconButton(

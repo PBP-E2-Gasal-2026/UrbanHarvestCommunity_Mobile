@@ -1,3 +1,5 @@
+import "dart:ui";
+
 import "package:material_ui/material_ui.dart";
 
 class MarketColors {
@@ -16,7 +18,7 @@ class MarketColors {
 
 final ThemeData marketTheme = ThemeData(
   brightness: Brightness.dark,
-  scaffoldBackgroundColor: MarketColors.canvas,
+  scaffoldBackgroundColor: Colors.transparent,
   colorScheme: const ColorScheme.dark(
     primary: MarketColors.brand,
     secondary: MarketColors.brandSoft,
@@ -24,15 +26,46 @@ final ThemeData marketTheme = ThemeData(
     error: MarketColors.danger,
   ),
   appBarTheme: const AppBarTheme(
-    backgroundColor: MarketColors.canvas,
+    backgroundColor: Color(0x99080C09),
     foregroundColor: Colors.white,
     elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: false,
+    titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white, letterSpacing: -0.3),
   ),
-  cardTheme: CardThemeData(
-    color: MarketColors.surface,
+  bottomSheetTheme: const BottomSheetThemeData(
+    backgroundColor: Color(0xF2171717),
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+  ),
+  dialogTheme: DialogThemeData(
+    backgroundColor: const Color(0xF2171717),
+    surfaceTintColor: Colors.transparent,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: MarketColors.line),
+      borderRadius: BorderRadius.circular(28),
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+    ),
+  ),
+  popupMenuTheme: PopupMenuThemeData(
+    color: const Color(0xF2171717),
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+    ),
+  ),
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  ),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: StadiumBorder(), elevation: 0),
+  cardTheme: CardThemeData(
+    color: Colors.white.withValues(alpha: 0.06),
+    elevation: 0,
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
@@ -41,15 +74,15 @@ final ThemeData marketTheme = ThemeData(
     hintStyle: const TextStyle(color: MarketColors.muted),
     labelStyle: const TextStyle(color: MarketColors.muted),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
     ),
   ),
@@ -79,15 +112,25 @@ final ThemeData marketTheme = ThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
   ),
   dividerColor: MarketColors.line,
+  dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: 0.08), thickness: 1),
+  tabBarTheme: TabBarThemeData(
+    labelColor: Colors.white,
+    unselectedLabelColor: MarketColors.muted,
+    dividerColor: Colors.transparent,
+    indicatorSize: TabBarIndicatorSize.tab,
+    labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+    indicator: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+    ),
+  ),
 );
 
 void showMessage(BuildContext context, String message, {bool error = false}) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Colors.red.shade700 : MarketColors.brand,
-    ),
-  );
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message), backgroundColor: error ? Colors.red.shade700 : MarketColors.brand));
 }
 
 class ProductImage extends StatelessWidget {
@@ -104,18 +147,148 @@ class ProductImage extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         name.isEmpty ? "?" : name[0].toUpperCase(),
-        style: TextStyle(
-          fontSize: fontSize,
-          fontWeight: FontWeight.w600,
-          color: Colors.white.withValues(alpha: 0.15),
-        ),
+        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.15)),
       ),
     );
     if (url.isEmpty) return fallback;
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stack) => fallback,
+    return Image.network(url, fit: BoxFit.cover, errorBuilder: (context, error, stack) => fallback);
+  }
+}
+
+class MarketPage extends StatelessWidget {
+  final Widget child;
+
+  const MarketPage({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: marketTheme,
+      child: Stack(
+        children: [
+          const Positioned.fill(child: ColoredBox(color: MarketColors.canvas)),
+          Positioned(top: -120, left: -80, child: _glow(MarketColors.brand.withValues(alpha: 0.22), 320)),
+          Positioned(bottom: -140, right: -100, child: _glow(MarketColors.brandSoft.withValues(alpha: 0.10), 360)),
+          Positioned.fill(child: child),
+        ],
+      ),
+    );
+  }
+
+  Widget _glow(Color color, double size) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
+        ),
+      ),
+    );
+  }
+}
+
+class GlassBlur extends StatelessWidget {
+  const GlassBlur({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class Glass extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+
+  const Glass({super.key, required this.child, this.radius = 24, this.padding = const EdgeInsets.all(16)});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class GlassBar extends StatelessWidget {
+  final Widget child;
+
+  const GlassBar({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            color: MarketColors.canvas.withValues(alpha: 0.6),
+            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  const EmptyState({super.key, required this.icon, required this.message, this.action});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Glass(
+              radius: 999,
+              padding: const EdgeInsets.all(22),
+              child: Icon(icon, size: 36, color: MarketColors.brandSoft),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: MarketColors.muted),
+            ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "../login.dart";
 import "../../widgets/market_map.dart";
 import "../../widgets/product_card.dart";
 import "../map.dart";
@@ -30,6 +31,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   int _photoIndex = 0;
   bool _sending = false;
   bool _isOwner = false;
+  bool _loggedIn = false;
 
   @override
   void initState() {
@@ -46,6 +48,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         _product = product;
         _quantity = product.minOrder;
         _isOwner = username != null && username == product.seller;
+        _loggedIn = username != null;
       });
     } catch (e) {
       setState(() => _error = e.toString());
@@ -90,10 +93,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: marketTheme,
+    return MarketPage(
       child: Scaffold(
         appBar: AppBar(
+          flexibleSpace: const GlassBlur(),
           title: const Text("Detail Produk"),
           actions: [
             IconButton(
@@ -112,7 +115,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     if (_error != null) return Center(child: Text(_error!));
     if (_product == null) return const Center(child: CircularProgressIndicator());
     final p = _product!;
-    final photos = p.gallery.isNotEmpty ? p.gallery : [Api.imageUrl(p.imageUrl)];
+    final photos = p.gallery.isNotEmpty ? p.gallery.map(Api.imageUrl).toList() : [Api.imageUrl(p.imageUrl)];
 
     return ListView(
       children: [
@@ -216,7 +219,16 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               _info("Tanggal panen", tanggal(p.harvestedAt)),
               _info("Titik pengambilan", p.pickupAddress.isEmpty ? p.location : p.pickupAddress),
               if (p.pickupNotes.isNotEmpty) _info("Catatan", p.pickupNotes),
-              if (p.latitude != null && p.longitude != null) _pickupMap(p),
+              if (p.latitude != null && p.longitude != null)
+                _pickupMap(p)
+              else
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    "Penjual belum menandai titik di peta.",
+                    style: TextStyle(color: MarketColors.muted, fontSize: 13),
+                  ),
+                ),
               const SizedBox(height: 16),
               const Text("Deskripsi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
@@ -370,57 +382,52 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   Widget _bottomBar() {
     final p = _product!;
     if (_isOwner) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ElevatedButton.icon(
-            onPressed: _edit,
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text("Edit Produk"),
-          ),
+      return GlassBar(
+        child: ElevatedButton.icon(
+          onPressed: _edit,
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text("Edit Produk"),
         ),
       );
     }
     if (!p.isAvailable) {
-      return const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            "Stok produk ini sedang habis.",
-            textAlign: TextAlign.center,
-            style: TextStyle(color: MarketColors.danger),
-          ),
+      return const GlassBar(
+        child: Text(
+          "Stok produk ini sedang habis.",
+          textAlign: TextAlign.center,
+          style: TextStyle(color: MarketColors.danger),
         ),
       );
     }
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: const BoxDecoration(
-          color: MarketColors.surface,
-          border: Border(top: BorderSide(color: MarketColors.line)),
+    if (!_loggedIn) {
+      return GlassBar(
+        child: ElevatedButton(
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const Login())),
+          child: const Text("Masuk untuk membeli"),
         ),
-        child: Row(
-          children: [
-            QuantityStepper(
-              value: _quantity,
-              min: p.minOrder,
-              max: p.stock,
-              onChanged: (value) => setState(() => _quantity = value),
+      );
+    }
+    return GlassBar(
+      child: Row(
+        children: [
+          QuantityStepper(
+            value: _quantity,
+            min: p.minOrder,
+            max: p.stock,
+            onChanged: (value) => setState(() => _quantity = value),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: OutlinedButton(onPressed: _sending ? null : () => _addToCart(), child: const Text("+ Keranjang")),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: _sending ? null : () => _addToCart(buyNow: true),
+              child: const Text("Beli"),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton(onPressed: _sending ? null : () => _addToCart(), child: const Text("+ Keranjang")),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: _sending ? null : () => _addToCart(buyNow: true),
-                child: const Text("Beli"),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
