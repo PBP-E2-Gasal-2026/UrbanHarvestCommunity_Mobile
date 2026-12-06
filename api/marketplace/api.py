@@ -46,14 +46,28 @@ def _managed_product(request, pk):
 
 
 def _product_data(product):
-    return serialize_product(product) | {'is_active': product.is_active}
+    return serialize_product(product) | {
+        'is_active': product.is_active,
+        'category_id': product.category_id,
+        'harvested_at': product.harvested_at.isoformat() if product.harvested_at else None,
+        'pickup_address': product.pickup_address,
+        'pickup_notes': product.pickup_notes,
+        'images': [{'id': image.pk, 'url': image.image.url} for image in product.images.all()],
+    }
+
+
+def _product_form_data(request, instance):
+    data = form_data(ProductForm, instance, request)
+    if hasattr(request.data, 'getlist'):
+        data['remove_images'] = request.data.getlist('remove_images')
+    return data
 
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated, IsSeller])
 def api_my_products(request):
     if request.method == 'POST':
-        form = ProductForm({'is_active': True, **form_data(ProductForm, None, request)}, request.FILES)
+        form = ProductForm({'is_active': True, **_product_form_data(request, None)}, request.FILES)
         if not form.is_valid():
             return form_errors(form)
         product = form.save(commit=False)
@@ -78,7 +92,7 @@ def api_my_product(request, pk):
         product.delete()
         return Response(status=204)
     if request.method != 'GET':
-        form = ProductForm(form_data(ProductForm, product, request), request.FILES, instance=product)
+        form = ProductForm(_product_form_data(request, product), request.FILES, instance=product)
         if not form.is_valid():
             return form_errors(form)
         product = form.save()
@@ -124,7 +138,9 @@ def api_store(request, username):
 def api_facets(request):
     """Jumlah produk per kategori untuk filter yang sedang berlaku (padanan facets katalog web)."""
     _, params = search_products(request.query_params)
-    categories = [{'name': c.name, 'slug': c.slug, 'count': c.product_count} for c in category_facets(params)]
+    categories = [
+        {'id': c.pk, 'name': c.name, 'slug': c.slug, 'count': c.product_count} for c in category_facets(params)
+    ]
     return Response({'all_count': sum(c['count'] for c in categories), 'categories': categories})
 
 
@@ -136,6 +152,7 @@ def _cart_data(user):
     return {
         'items': [{
             'id': item.pk, 'quantity': item.quantity, 'selected': item.selected, 'subtotal': item.subtotal,
+            'seller_id': item.product.seller_id, 'seller': item.product.seller.username,
             'product': serialize_product(item.product),
         } for item in items],
         'total': cart.selected_total(items),
@@ -203,6 +220,13 @@ def api_cart_select(request):
 # ----------------------------------------------------------------------- pesanan
 
 
+def _review_data(item):
+    review = getattr(item, 'review', None)
+    if review is None:
+        return None
+    return {'rating': review.rating, 'comment': review.comment, 'created_at': review.created_at}
+
+
 def _order_data(order, user):
     items = list(order.items.all())
     return {
@@ -221,6 +245,7 @@ def _order_data(order, user):
             'id': item.pk, 'product_id': item.product_id, 'product_name': item.product_name,
             'price': item.price, 'quantity': item.quantity, 'subtotal': item.subtotal,
             'pickup_location': item.pickup_location, 'can_review': cart.can_review(item, user),
+            'review': _review_data(item),
         } for item in items],
     }
 
@@ -230,7 +255,7 @@ def _order_list(request, orders):
     counts = {key: orders.filter(status=key).count() for key, _ in ORDER_TABS if key}
     if status in counts:
         orders = orders.filter(status=status)
-    orders = orders.select_related('buyer', 'seller').prefetch_related('items')
+    orders = orders.select_related('buyer', 'seller').prefetch_related('items__review')
     return Response({'orders': [_order_data(o, request.user) for o in orders], 'counts': counts})
 
 
