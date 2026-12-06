@@ -4,6 +4,9 @@ import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "seller_store_page.dart";
+import "sales_page.dart";
+import "product_detail_page.dart";
 import "product_form_page.dart";
 
 class MyProductsPage extends StatefulWidget {
@@ -87,6 +90,12 @@ class _MyProductsPageState extends State<MyProductsPage> {
     if (saved == true) _load();
   }
 
+  Future<void> _openStore() async {
+    final username = await Api.getUsername();
+    if (username == null || !mounted) return;
+    Navigator.push(context, MaterialPageRoute(builder: (context) => SellerStorePage(username: username)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return MarketPage(
@@ -96,6 +105,14 @@ class _MyProductsPageState extends State<MyProductsPage> {
           appBar: AppBar(
             flexibleSpace: const GlassBlur(),
             title: const Text("Produk Saya"),
+            actions: [
+              IconButton(tooltip: "Lihat toko", icon: const Icon(Icons.storefront_outlined), onPressed: _openStore),
+              IconButton(
+                tooltip: "Pesanan masuk",
+                icon: const Icon(Icons.receipt_long_outlined),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SalesPage())),
+              ),
+            ],
             bottom: TabBar(
               indicatorColor: MarketColors.brandSoft,
               labelColor: Colors.white,
@@ -168,11 +185,18 @@ class _MyProductsPageState extends State<MyProductsPage> {
                   ),
                   PopupMenuButton<String>(
                     onSelected: (value) {
+                      if (value == "view") {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ProductDetailPage(productId: p.id)),
+                        );
+                      }
                       if (value == "edit") _openForm(p);
                       if (value == "archive") _toggleArchive(p);
                       if (value == "delete") _delete(p);
                     },
                     itemBuilder: (context) => [
+                      const PopupMenuItem(value: "view", child: Text("Lihat")),
                       const PopupMenuItem(value: "edit", child: Text("Edit")),
                       PopupMenuItem(value: "archive", child: Text(p.isActive ? "Arsipkan" : "Tampilkan lagi")),
                       if (!p.isActive) const PopupMenuItem(value: "delete", child: Text("Hapus permanen")),

@@ -5,6 +5,8 @@ import "package:material_ui/material_ui.dart";
 import "../../models/product.dart";
 import "../../utils/api.dart";
 import "../../widgets/market_theme.dart";
+import "sales_page.dart";
+import "my_products_page.dart";
 import "../../widgets/product_card.dart";
 import "product_detail_page.dart";
 
@@ -29,6 +31,7 @@ class _SellerStorePageState extends State<SellerStorePage> {
   int _numPages = 1;
   bool _loadingMore = false;
   String? _error;
+  bool _isMe = false;
 
   final Map<String, String> _sortOptions = {
     "popular": "Terlaris",
@@ -66,8 +69,10 @@ class _SellerStorePageState extends State<SellerStorePage> {
   Future<void> _load() async {
     try {
       final data = await Api.get("/marketplace/api/sellers/${widget.username}/", _query(1));
+      final me = await Api.getUsername();
       setState(() {
         _data = data;
+        _isMe = me == widget.username;
         _products = (data["results"] as List).map((e) => Product.fromJson(e)).toList();
         _page = data["page"];
         _numPages = data["num_pages"];
@@ -146,6 +151,28 @@ class _SellerStorePageState extends State<SellerStorePage> {
                     ),
                   ],
                 ),
+                if (_isMe) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const MyProductsPage())),
+                          child: const Text("Kelola produk"),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () =>
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const SalesPage())),
+                          child: const Text("Pesanan masuk"),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 if (merchant != null && merchant["description"].toString().isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(merchant["description"], style: const TextStyle(color: MarketColors.body)),

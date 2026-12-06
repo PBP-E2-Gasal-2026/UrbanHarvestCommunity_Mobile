@@ -220,3 +220,28 @@ class Glass extends StatelessWidget {
     );
   }
 }
+
+class GlassBar extends StatelessWidget {
+  final Widget child;
+
+  const GlassBar({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            color: MarketColors.canvas.withValues(alpha: 0.6),
+            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}

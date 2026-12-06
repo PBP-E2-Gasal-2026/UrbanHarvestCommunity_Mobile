@@ -393,6 +393,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             ),
           ],
         ),
+        const Align(
+          alignment: Alignment.centerRight,
+          child: Text("Bayar di tempat saat pengambilan.", style: TextStyle(color: MarketColors.muted, fontSize: 12)),
+        ),
         const SizedBox(height: 24),
         ...order.actions.map(
           (action) => Padding(

@@ -44,6 +44,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final List<XFile> _extraPhotos = [];
   final List<Uint8List> _extraBytes = [];
   final Set<int> _removeIds = {};
+  bool _isActive = true;
+  bool _clearImage = false;
 
   bool get _isEdit => widget.product != null;
 
@@ -64,6 +66,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       _latitude.text = p.latitude?.toString() ?? "";
       _longitude.text = p.longitude?.toString() ?? "";
       _categoryId = p.categoryId;
+      _isActive = p.isActive;
       _unit = p.unit;
       _harvestedAt = p.harvestedAt == null ? null : DateTime.tryParse(p.harvestedAt!);
     }
@@ -91,7 +94,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     if (picked != null) setState(() => _harvestedAt = picked);
   }
 
-  bool get _hasOldPhoto => _isEdit && widget.product!.imageUrl.isNotEmpty;
+  bool get _hasOldPhoto => _isEdit && !_clearImage && widget.product!.imageUrl.isNotEmpty;
 
   Future<void> _pickMain() async {
     final file = await _picker.pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 85);
@@ -154,7 +157,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
       "pickup_notes": _pickupNotes.text.trim(),
       "latitude": _latitude.text.trim(),
       "longitude": _longitude.text.trim(),
+      "is_active": _isActive ? "true" : "false",
     };
+    if (_clearImage && _mainPhoto == null) data["image-clear"] = "on";
 
     try {
       final files = <String, List<XFile>>{"extra_images": _extraPhotos};
@@ -258,6 +263,17 @@ class _ProductFormPageState extends State<ProductFormPage> {
             _mainPhoto == null ? "Ketuk untuk memilih dari galeri. JPG/PNG/WebP, maks 2 MB." : _mainPhoto!.name,
             style: const TextStyle(color: MarketColors.muted, fontSize: 12),
           ),
+          if (_isEdit &&
+              widget.product!.imageUrl.isNotEmpty &&
+              !widget.product!.imageUrl.startsWith("http") &&
+              _mainPhoto == null)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text("Hapus foto utama"),
+              value: _clearImage,
+              onChanged: (value) => setState(() => _clearImage = value ?? false),
+            ),
           const SizedBox(height: 16),
           const Text("Foto tambahan", style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
@@ -459,6 +475,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 _pickupNotes,
                 "Catatan pengambilan (opsional)",
                 hint: "Contoh: Senin–Sabtu 07.00–11.00, hubungi dulu",
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text("Tampilkan di katalog"),
+                subtitle: const Text(
+                  "Matikan untuk menyimpan sebagai arsip.",
+                  style: TextStyle(color: MarketColors.muted, fontSize: 12),
+                ),
+                value: _isActive,
+                activeThumbColor: MarketColors.brandSoft,
+                onChanged: (value) => setState(() => _isActive = value),
               ),
               const SizedBox(height: 8),
               ElevatedButton(onPressed: _saving ? null : _save, child: Text(_saving ? "Menyimpan..." : "Simpan")),

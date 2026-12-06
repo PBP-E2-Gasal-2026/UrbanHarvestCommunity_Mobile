@@ -4,6 +4,7 @@ import "../../models/cart.dart";
 import "../../utils/api.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
+import "../marketplace.dart";
 import "orders_page.dart";
 import "product_detail_page.dart";
 import "seller_store_page.dart";
@@ -139,13 +140,21 @@ class _CartPageState extends State<CartPage> {
     if (_error != null) return Center(child: Text(_error!, textAlign: TextAlign.center));
     if (_cart == null) return const Center(child: CircularProgressIndicator());
     if (_cart!.items.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.shopping_bag_outlined, size: 64, color: MarketColors.muted),
-            SizedBox(height: 12),
-            Text("Keranjangmu masih kosong.", style: TextStyle(color: MarketColors.muted)),
+            const Icon(Icons.shopping_bag_outlined, size: 64, color: MarketColors.muted),
+            const SizedBox(height: 12),
+            const Text("Keranjangmu masih kosong.", style: TextStyle(color: MarketColors.muted)),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () {
+                Navigator.popUntil(context, (route) => route.isFirst);
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
+              },
+              child: const Text("Jelajahi marketplace"),
+            ),
           ],
         ),
       );
@@ -288,34 +297,27 @@ class _CartPageState extends State<CartPage> {
   }
 
   Widget _bottomBar() {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: MarketColors.surface,
-          border: Border(top: BorderSide(color: MarketColors.line)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("Total", style: TextStyle(color: MarketColors.muted)),
-                  Text(
-                    rupiah(_cart!.total),
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: MarketColors.brandSoft),
-                  ),
-                ],
-              ),
+    return GlassBar(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text("Total", style: TextStyle(color: MarketColors.muted)),
+                Text(
+                  rupiah(_cart!.total),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: MarketColors.brandSoft),
+                ),
+              ],
             ),
-            ElevatedButton(
-              onPressed: _busy || _cart!.selectedCount == 0 ? null : _checkout,
-              child: Text("Checkout (${_cart!.selectedCount})"),
-            ),
-          ],
-        ),
+          ),
+          ElevatedButton(
+            onPressed: _busy || _cart!.selectedCount == 0 ? null : _checkout,
+            child: Text("Checkout (${_cart!.selectedCount})"),
+          ),
+        ],
       ),
     );
   }
