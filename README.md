@@ -10,11 +10,11 @@ Aplikasi mobile Urban Harvest Community yang dibuat dengan Flutter. Aplikasi ini
 
 | Nama | NPM | Modul |
 | --- | --- | --- |
-| Adrian Nathanael Setiawan | 2406xxxxxx | Searching LLM |
-| Khairani Hanifah Putri | 2406xxxxxx | Forum Komunitas |
-| Adriana Ainurrahmah Damanik | 2406xxxxxx | Marketplace Discovery |
-| Vania Apsari Nailah Putri Difa | 2406xxxxxx | Autentikasi & Pengguna |
-| Muhammad Wisnu Jaya Wardana | 2406xxxxxx | Peta Kebun |
+| Adrian Nathanael Setiawan | 2506591053 | Searching LLM |
+| Khairani Hanifah Putri | 2506587371 | Forum Komunitas |
+| Adriana Ainurrahmah Damanik | 2506656375 | Marketplace Discovery |
+| Vania Apsari Nailah Putri Difa | 2506615103 | Autentikasi & Pengguna |
+| Muhammad Wisnu Jaya Wardana | 2506615236 | Peta Kebun |
 
 ## Deskripsi Aplikasi
 
