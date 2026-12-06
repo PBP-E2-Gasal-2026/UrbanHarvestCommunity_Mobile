@@ -16,6 +16,7 @@ from . import cart
 from .forms import ProductForm
 from .models import CartItem, Category, Order, OrderItem, Product
 from .permissions import can_manage, is_seller, seller_required
+from .serializers import ProductReviewSerializer, ProductSerializer
 from .services import (
     PRICE_RANGES,
     SORT_OPTIONS,
@@ -24,7 +25,6 @@ from .services import (
     has_active_filters,
     search_products,
 )
-from .serializers import ProductReviewSerializer, ProductSerializer
 from .templatetags.marketplace_tags import rupiah
 
 PAGE_SIZE = 12
