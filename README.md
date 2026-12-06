@@ -82,12 +82,12 @@ python manage.py seed_marketplace
 python manage.py runserver
 ```
 
-Mobile (emulator Android memakai `http://10.0.2.2:8000` untuk mengakses backend lokal):
+Mobile. Secara default aplikasi terhubung ke server PWS. Untuk backend lokal di emulator Android, tambahkan `--dart-define=API_URL=http://10.0.2.2:8000`:
 
 ```bash
 cd mobile
 flutter pub get
-flutter run
+flutter run --dart-define=API_URL=http://10.0.2.2:8000
 ```
 
 ## Tautan
