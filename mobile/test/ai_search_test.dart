@@ -1,6 +1,8 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:shared_preferences/shared_preferences.dart";
 import "package:urbanharvestcommunity/models/ai_search.dart";
+import "package:urbanharvestcommunity/screens/ai_search/chat_interface.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_intro.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_turn.dart";
 import "package:urbanharvestcommunity/screens/ai_search/prompt_limits.dart";
@@ -138,5 +140,26 @@ void main() {
     expect(find.text("Tanya. Temukan. Panen."), findsOneWidget);
     await tester.tap(find.text("Kompos di sekitar Bogor"));
     expect(asked, "Kompos di sekitar Bogor");
+  });
+
+  testWidgets("asks guests to log in before chatting", (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(home: AiSearch()));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Masuk terlebih dahulu untuk bertanya ke AI Search."), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets("shows the intro and composer when logged in", (tester) async {
+    SharedPreferences.setMockInitialValues({"token": "abc"});
+    await tester.pumpWidget(const MaterialApp(home: AiSearch()));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Tanya. Temukan. Panen."), findsOneWidget);
+    expect(find.text("0/500 kata"), findsOneWidget);
+    await tester.enterText(find.byType(TextField), "tomat murah di Depok");
+    await tester.pump();
+    expect(find.text("4/500 kata"), findsOneWidget);
   });
 }

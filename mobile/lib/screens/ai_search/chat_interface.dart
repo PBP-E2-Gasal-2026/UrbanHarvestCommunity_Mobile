@@ -1,8 +1,10 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../utils/ai_search_api.dart";
+import "../../utils/api.dart";
 import "../../widgets/left_drawer.dart";
 import "../../widgets/market_theme.dart";
+import "../login.dart";
 import "../marketplace.dart";
 import "chat_intro.dart";
 import "chat_turn.dart";
@@ -23,10 +25,25 @@ class _AiSearchState extends State<AiSearch> {
   bool _submitting = false;
   bool _disposed = false;
 
+  /// Null selama status login belum diketahui. API hanya melayani pengguna
+  /// yang sudah masuk (`IsAuthenticated`), sama dengan `@login_required` di web.
+  bool? _loggedIn;
+
   @override
   void initState() {
     super.initState();
     _prompt.addListener(() => setState(() {}));
+    _checkLogin();
+  }
+
+  Future<void> _checkLogin() async {
+    final token = await Api.getToken();
+    if (mounted) setState(() => _loggedIn = token != null);
+  }
+
+  Future<void> _openLogin() async {
+    await Navigator.push(context, MaterialPageRoute(builder: (context) => const Login()));
+    await _checkLogin();
   }
 
   @override
@@ -96,27 +113,39 @@ class _AiSearchState extends State<AiSearch> {
       child: Scaffold(
         appBar: AppBar(title: const Text("AI Search")),
         drawer: const LeftDrawer(),
-        body: Column(
-          children: [
-            Expanded(
-              child: _turns.isEmpty
-                  ? ChatIntro(onExample: _askExample, onOpenMarketplace: _openMarketplace)
-                  : ListView.separated(
-                      controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                      itemCount: _turns.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 36),
-                      itemBuilder: (context, index) => ChatTurnView(
-                        key: ObjectKey(_turns[index]),
-                        turn: _turns[index],
-                        onRevealed: index == _turns.length - 1 ? _scrollToEnd : null,
-                      ),
-                    ),
-            ),
-            _composer(),
-          ],
-        ),
+        body: switch (_loggedIn) {
+          null => const Center(child: CircularProgressIndicator()),
+          false => EmptyState(
+            icon: Icons.lock_outline_rounded,
+            message: "Masuk terlebih dahulu untuk bertanya ke AI Search.",
+            action: ElevatedButton(onPressed: _openLogin, child: const Text("Masuk")),
+          ),
+          true => _chat(),
+        },
       ),
+    );
+  }
+
+  Widget _chat() {
+    return Column(
+      children: [
+        Expanded(
+          child: _turns.isEmpty
+              ? ChatIntro(onExample: _askExample, onOpenMarketplace: _openMarketplace)
+              : ListView.separated(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                  itemCount: _turns.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 36),
+                  itemBuilder: (context, index) => ChatTurnView(
+                    key: ObjectKey(_turns[index]),
+                    turn: _turns[index],
+                    onRevealed: index == _turns.length - 1 ? _scrollToEnd : null,
+                  ),
+                ),
+        ),
+        _composer(),
+      ],
     );
   }
 
