@@ -75,6 +75,8 @@ class PillButton extends StatelessWidget {
             : const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        // Web/desktop memakai density compact secara default; kunci agar ukuran sama dengan CSS di semua platform.
+        visualDensity: VisualDensity.standard,
         shape: const StadiumBorder(),
         textStyle: LandingText.sansStyle(small ? 12 : 14, weight: FontWeight.w600, height: 1.4),
       ),
