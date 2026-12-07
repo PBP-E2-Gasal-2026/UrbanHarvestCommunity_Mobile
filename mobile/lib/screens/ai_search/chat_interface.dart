@@ -106,7 +106,11 @@ class _AiSearchState extends State<AiSearch> {
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
                       itemCount: _turns.length,
                       separatorBuilder: (context, index) => const SizedBox(height: 36),
-                      itemBuilder: (context, index) => ChatTurnView(turn: _turns[index]),
+                      itemBuilder: (context, index) => ChatTurnView(
+                        key: ObjectKey(_turns[index]),
+                        turn: _turns[index],
+                        onRevealed: index == _turns.length - 1 ? _scrollToEnd : null,
+                      ),
                     ),
             ),
             _composer(),

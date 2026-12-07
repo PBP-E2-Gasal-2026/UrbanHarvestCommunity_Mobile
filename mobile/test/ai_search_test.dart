@@ -98,8 +98,11 @@ void main() {
       });
 
     await tester.pumpWidget(_host(ChatTurnView(turn: turn)));
+    // Produk baru muncul setelah jawaban selesai "diketik".
+    expect(find.text("Rp25.000/kg"), findsNothing);
     await tester.pumpAndSettle();
 
+    expect(turn.revealed, isTrue);
     expect(find.text("Selesai berpikir"), findsOneWidget);
     expect(find.text("Ini pilihan tomat yang cocok."), findsOneWidget);
     expect(find.text("Rp25.000/kg"), findsNWidgets(2));
