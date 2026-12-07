@@ -14,7 +14,7 @@ class SolutionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cards = <Widget>[const _MarketplaceCard(), const _ForumCard()];
+    final cards = <Widget>[const _MarketplaceCard(), const _ForumCard(), const _SearchCard()];
     return Padding(
       // py-20 px-4
       padding: const EdgeInsets.fromLTRB(16, 80, 16, 80),
@@ -295,6 +295,46 @@ class _PhotoTile extends StatelessWidget {
         semanticLabel: label,
         loadingBuilder: (context, child, progress) => progress == null ? child : placeholder,
         errorBuilder: (context, error, stack) => placeholder,
+      ),
+    );
+  }
+}
+
+class _SearchCard extends StatelessWidget {
+  const _SearchCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return SolutionCard(
+      title: "Pencarian Komoditas Cerdas",
+      description: "Temukan kebutuhan panen dan bibit tanaman dengan pencarian berbasis bahasa sehari-hari.",
+      visual: Padding(
+        padding: const EdgeInsets.only(top: 32), // mt-8
+        child: Container(
+          height: 288, // h-72
+          clipBehavior: Clip.hardEdge,
+          decoration: BoxDecoration(border: Border.all(color: LandingColors.line)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset("assets/images/farmer-card.png", fit: BoxFit.cover, semanticLabel: "Pencarian Komoditas"),
+              // bg-gradient-to-t from-black/80 via-black/20 to-transparent
+              const EdgeFade(
+                from: Alignment.bottomCenter,
+                colors: [Color(0xCC000000), Color(0x33000000), Color(0x00000000)],
+              ),
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: 20,
+                child: Text(
+                  "Katalog Tervalidasi",
+                  style: LandingText.sansStyle(12, color: Colors.white.withValues(alpha: 0.7)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
