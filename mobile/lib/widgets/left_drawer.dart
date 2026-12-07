@@ -4,7 +4,7 @@ import "../screens/landing.dart";
 import "../screens/marketplace.dart";
 import "../screens/map.dart";
 import "../screens/community.dart";
-import "../screens/ai_search.dart";
+import "../screens/ai_search/chat_interface.dart";
 import "../screens/login.dart";
 import "../screens/register.dart";
 
