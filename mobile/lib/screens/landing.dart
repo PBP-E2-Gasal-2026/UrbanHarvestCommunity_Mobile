@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../widgets/left_drawer.dart";
 import "landing/hero_section.dart";
+import "landing/landing_footer.dart";
 import "landing/landing_style.dart";
 import "landing/solutions_section.dart";
 import "marketplace.dart";
@@ -36,6 +37,7 @@ class Landing extends StatelessWidget {
           children: [
             HeroSection(onExplore: () => _openMarketplace(context)),
             const SolutionsSection(),
+            const LandingFooter(),
           ],
         ),
       ),
