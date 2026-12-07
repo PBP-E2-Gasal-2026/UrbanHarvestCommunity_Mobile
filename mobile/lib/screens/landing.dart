@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 import "../widgets/left_drawer.dart";
 import "landing/hero_section.dart";
 import "landing/landing_style.dart";
+import "landing/solutions_section.dart";
 import "marketplace.dart";
 
 /// Landing page, padanan `api/templates/landing.html`.
@@ -32,7 +33,10 @@ class Landing extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [HeroSection(onExplore: () => _openMarketplace(context))],
+          children: [
+            HeroSection(onExplore: () => _openMarketplace(context)),
+            const SolutionsSection(),
+          ],
         ),
       ),
     );
