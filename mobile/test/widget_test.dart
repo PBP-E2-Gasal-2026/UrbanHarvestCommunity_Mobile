@@ -9,7 +9,7 @@ void main() {
   testWidgets('drawer bisa pindah ke marketplace', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MyApp());
-    expect(find.text('Landing Page'), findsOneWidget);
+    expect(find.text('Growing The\nFuture of Agriculture'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
