@@ -59,7 +59,7 @@ Endpoint utama per modul:
 | --- | --- |
 | Autentikasi | `/auth/api/login/`, `/auth/api/register/`, `/auth/api/logout/`, `/auth/api/profile/`, `/auth/api/seller/apply/`, `/auth/api/merchant/` |
 | Marketplace | `/marketplace/api/search/`, `/marketplace/api/products/<id>/`, `/marketplace/api/sellers/<username>/`, `/marketplace/api/cart/`, `/marketplace/api/checkout/`, `/marketplace/api/orders/`, `/marketplace/api/my-products/` |
-| Peta Kebun | `/map/api/locations/`, `/map/api/nearby/`, `/map/api/mine/` |
+| Peta Kebun | `/map/api/locations/`, `/map/api/nearby/`, `/map/api/mine/`, `/map/api/locations/<id>/` |
 | Forum | `/forum/api/posts/`, `/forum/api/posts/<id>/comments/`, `/forum/api/posts/<id>/like/` |
 | Searching LLM | `/llm-search/api/jobs/`, `/llm-search/api/jobs/<id>/` |
 
@@ -80,6 +80,7 @@ cd api
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_marketplace
+python manage.py seed_map
 python manage.py runserver
 ```
 
