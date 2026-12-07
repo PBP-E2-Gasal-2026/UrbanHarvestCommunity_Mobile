@@ -95,4 +95,4 @@ flutter run
 * **Deployment Web:** https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id
 * **Desain Figma:** https://www.figma.com/design/uW8pusibGXhxVVTBWcD7JE/Untitled
 * **APK:** menyusul setelah Checkpoint 1
-* **Video Promosi (web & mobile):** [docs/promo/urban-harvest-promo.mp4](docs/promo/urban-harvest-promo.mp4)
+* **Video Promosi (web & mobile):** https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id/#video-promosi
