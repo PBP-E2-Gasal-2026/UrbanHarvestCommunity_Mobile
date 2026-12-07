@@ -15,7 +15,12 @@ class ApiException implements Exception {
 }
 
 class Api {
-  static const String baseUrl = "http://10.0.2.2:8000";
+  /// Server API. Bawaan ke deployment PWS; untuk server lokal jalankan dengan
+  /// `--dart-define=API_BASE_URL=http://10.0.2.2:8000`.
+  static const String baseUrl = String.fromEnvironment(
+    "API_BASE_URL",
+    defaultValue: "https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id",
+  );
 
   static Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
