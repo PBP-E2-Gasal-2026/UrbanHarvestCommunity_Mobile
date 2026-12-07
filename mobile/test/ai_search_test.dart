@@ -5,7 +5,7 @@ import "package:urbanharvestcommunity/models/ai_search.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_interface.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_intro.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_turn.dart";
-import "package:urbanharvestcommunity/screens/ai_search/prompt_limits.dart";
+import "package:urbanharvestcommunity/utils/prompt_limitation.dart";
 import "package:urbanharvestcommunity/screens/ai_search/thinking_panel.dart";
 import "package:urbanharvestcommunity/widgets/market_theme.dart";
 
