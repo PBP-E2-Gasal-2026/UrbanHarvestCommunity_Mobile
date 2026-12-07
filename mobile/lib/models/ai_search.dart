@@ -131,9 +131,7 @@ class AiSearchResult {
     errorCode: json["error_code"] ?? "",
     explanation: json["explanation"] ?? "",
     filters: AiSearchFilters.fromJson(json["filters"] as Map<String, dynamic>?),
-    products: (json["products"] as List? ?? [])
-        .map((e) => AiProduct.fromJson(e as Map<String, dynamic>))
-        .toList(),
+    products: (json["products"] as List? ?? []).map((e) => AiProduct.fromJson(e as Map<String, dynamic>)).toList(),
     degraded: json["degraded"] == true,
   );
 }

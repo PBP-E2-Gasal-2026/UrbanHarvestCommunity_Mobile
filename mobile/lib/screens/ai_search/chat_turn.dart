@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/ai_search.dart";
 import "../../widgets/market_theme.dart";
+import "thinking_panel.dart";
 
 /// Satu giliran percakapan: pertanyaan pengguna dan jawaban AI.
 class ChatTurn {
@@ -21,8 +22,7 @@ class ChatTurnView extends StatelessWidget {
 
   const ChatTurnView({super.key, required this.turn});
 
-  String get _statusLabel =>
-      turn.status == AiSearchStatus.processing ? "Mencari produk yang cocok" : "Berpikir";
+  String get _statusLabel => turn.status == AiSearchStatus.processing ? "Mencari produk yang cocok" : "Berpikir";
 
   @override
   Widget build(BuildContext context) {
@@ -50,27 +50,21 @@ class ChatTurnView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        if (turn.isLoading)
-          Row(
-            children: [
-              const SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(strokeWidth: 2, color: MarketColors.muted),
-              ),
-              const SizedBox(width: 10),
-              Text(_statusLabel, style: const TextStyle(color: MarketColors.muted, fontSize: 14)),
-            ],
-          )
-        else
+        ThinkingPanel(
+          label: _statusLabel,
+          loading: turn.isLoading,
+          failed: turn.isFailed,
+          lines: turn.isFailed || turn.result == null
+              ? const []
+              : interpretFilters(turn.result!.filters, degraded: turn.result!.degraded),
+        ),
+        if (!turn.isLoading) ...[
+          const SizedBox(height: 14),
           Text(
             answer,
-            style: TextStyle(
-              color: turn.isFailed ? MarketColors.danger : MarketColors.body,
-              fontSize: 15,
-              height: 1.7,
-            ),
+            style: TextStyle(color: turn.isFailed ? MarketColors.danger : MarketColors.body, fontSize: 15, height: 1.7),
           ),
+        ],
       ],
     );
   }

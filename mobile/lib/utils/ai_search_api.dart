@@ -45,10 +45,7 @@ class AiSearchApi {
     while (true) {
       if (isCancelled?.call() == true) return null;
       if (DateTime.now().isAfter(deadline)) {
-        throw ApiException(
-          "Pencarian terlalu lama diproses. Coba lagi nanti atau jelajahi marketplace.",
-          408,
-        );
+        throw ApiException("Pencarian terlalu lama diproses. Coba lagi nanti atau jelajahi marketplace.", 408);
       }
       await Future.delayed(pollInterval);
       if (isCancelled?.call() == true) return null;
