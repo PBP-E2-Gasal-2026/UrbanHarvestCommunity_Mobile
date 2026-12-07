@@ -1,0 +1,106 @@
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:urbanharvestcommunity/models/ai_search.dart";
+import "package:urbanharvestcommunity/screens/ai_search/chat_turn.dart";
+import "package:urbanharvestcommunity/screens/ai_search/thinking_panel.dart";
+import "package:urbanharvestcommunity/widgets/market_theme.dart";
+
+Map<String, dynamic> _productJson(int id, {int stock = 5, String name = "Tomat Cherry Organik"}) => {
+  "id": id,
+  "name": name,
+  "description": "",
+  "image_url": "",
+  "price": 25000,
+  "unit": "kg",
+  "stock": stock,
+  "category": {"id": 1, "name": "Sayuran", "slug": "sayuran"},
+  "location": "Depok",
+  "url": "/marketplace/products/$id/",
+  "is_available": stock > 0,
+};
+
+Widget _host(Widget child) => MaterialApp(
+  home: MarketPage(
+    child: Scaffold(
+      body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: child),
+    ),
+  ),
+);
+
+void main() {
+  test("parses a succeeded job status payload", () {
+    final result = AiSearchResult.fromJson({
+      "id": "4b6f1c1e-0000-0000-0000-000000000000",
+      "status": "succeeded",
+      "error_code": "",
+      "explanation": "Ini tomat yang cocok.",
+      "degraded": false,
+      "filters": {
+        "keyword": "tomat",
+        "categories": ["sayuran"],
+        "min_price": null,
+        "max_price": 30000,
+        "location": "Depok",
+        "in_stock": true,
+        "sort": "price_asc",
+        "limit": 20,
+      },
+      "products": [_productJson(7)],
+    });
+
+    expect(result.isDone, isTrue);
+    expect(result.isFailed, isFalse);
+    expect(result.products.single.categoryName, "Sayuran");
+    expect(interpretFilters(result.filters), [
+      "Kata kunci: tomat",
+      "Kategori: sayuran",
+      "Lokasi: Depok",
+      "Harga maksimum: Rp30.000",
+      "Hanya produk yang tersedia",
+      "Urutkan dari harga termurah",
+    ]);
+  });
+
+  test("falls back to a generic interpretation line", () {
+    expect(interpretFilters(AiSearchFilters()), ["Membaca permintaan dan mencocokkannya dengan katalog"]);
+    expect(interpretFilters(AiSearchFilters(), degraded: true), [
+      "Rekomendasi AI belum tersedia, memakai hasil filter",
+    ]);
+  });
+
+  testWidgets("renders a finished turn with products without overflow", (tester) async {
+    final turn = ChatTurn("tomat di Depok di bawah Rp30.000")
+      ..result = AiSearchResult.fromJson({
+        "id": "x",
+        "status": "succeeded",
+        "explanation": "Ini pilihan tomat yang cocok.",
+        "filters": {"keyword": "tomat"},
+        "products": [
+          _productJson(1, name: "Tomat Cherry Organik Segar Langsung dari Kebun Atap Depok"),
+          _productJson(2, stock: 0),
+        ],
+      });
+
+    await tester.pumpWidget(_host(ChatTurnView(turn: turn)));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Selesai berpikir"), findsOneWidget);
+    expect(find.text("Ini pilihan tomat yang cocok."), findsOneWidget);
+    expect(find.text("Rp25.000/kg"), findsNWidgets(2));
+    expect(find.textContaining("Habis"), findsOneWidget);
+
+    await tester.tap(find.text("Selesai berpikir"));
+    await tester.pumpAndSettle();
+    expect(find.text("Kata kunci: tomat"), findsOneWidget);
+  });
+
+  testWidgets("shows failure state without interpretation", (tester) async {
+    final turn = ChatTurn("apa saja")..error = "Koneksi terputus. Silakan coba lagi.";
+
+    await tester.pumpWidget(_host(ChatTurnView(turn: turn)));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Tidak dapat memproses"), findsOneWidget);
+    expect(find.text("Koneksi terputus. Silakan coba lagi."), findsOneWidget);
+  });
+}

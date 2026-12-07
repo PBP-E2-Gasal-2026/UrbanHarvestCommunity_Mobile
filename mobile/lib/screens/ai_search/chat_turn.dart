@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/ai_search.dart";
 import "../../widgets/market_theme.dart";
+import "product_result_card.dart";
 import "thinking_panel.dart";
 
 /// Satu giliran percakapan: pertanyaan pengguna dan jawaban AI.
@@ -64,6 +65,10 @@ class ChatTurnView extends StatelessWidget {
             answer,
             style: TextStyle(color: turn.isFailed ? MarketColors.danger : MarketColors.body, fontSize: 15, height: 1.7),
           ),
+          if (turn.result?.products.isNotEmpty ?? false) ...[
+            const SizedBox(height: 16),
+            ProductResultStrip(products: turn.result!.products),
+          ],
         ],
       ],
     );
