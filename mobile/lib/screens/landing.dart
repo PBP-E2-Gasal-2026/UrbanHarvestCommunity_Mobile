@@ -21,21 +21,18 @@ class Landing extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LandingColors.canvas,
-      extendBodyBehindAppBar: true,
       drawer: const LeftDrawer(),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        actions: const [_MenuButton(), SizedBox(width: 16)],
-      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HeroSection(onExplore: () => _openMarketplace(context)),
+            // Seperti header web (absolute, pt-5 px-4): ikut ter-scroll bersama hero.
+            Stack(
+              children: [
+                HeroSection(onExplore: () => _openMarketplace(context)),
+                Positioned(top: MediaQuery.paddingOf(context).top + 20, right: 16, child: const _MenuButton()),
+              ],
+            ),
             const SolutionsSection(),
             const LandingFooter(),
           ],
