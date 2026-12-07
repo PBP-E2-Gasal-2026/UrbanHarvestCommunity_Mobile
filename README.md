@@ -12,7 +12,7 @@ Aplikasi mobile Urban Harvest Community yang dibuat dengan Flutter. Aplikasi ini
 | --- | --- | --- |
 | Adrian Nathanael Setiawan | 2506591053 | Searching LLM |
 | Khairani Hanifah Putri | 2506587371 | Forum Komunitas |
-| Adriana Ainurrahmah Damanik | 2506656375 | Marketplace Discovery |
+| Adriana Ainurrahmah Damanik | 2506656375 | Marketplace Discovery, Video Promosi |
 | Vania Apsari Nailah Putri Difa | 2506615103 | Autentikasi & Pengguna |
 | Muhammad Wisnu Jaya Wardana | 2506615236 | Peta Kebun |
 
@@ -28,6 +28,7 @@ Tujuannya supaya hasil kebun urban lebih mudah sampai ke pembeli terdekat tanpa 
 | --- | --- | --- |
 | Autentikasi & Pengguna | Vania Apsari Nailah Putri Difa | Login, register, logout, profil pengguna, pengajuan menjadi penjual, profil toko (merchant) |
 | Marketplace Discovery | Adriana Ainurrahmah Damanik | Katalog dengan pencarian, filter kategori/harga/lokasi, peta produk, detail produk, ulasan, halaman toko penjual, keranjang, checkout, pesanan, penjualan, kelola produk (tambah/edit/arsip/hapus, upload foto, titik pengambilan di peta) |
+| Video Promosi | Adriana Ainurrahmah Damanik | Video promosi aplikasi mobile dan situs web ([tonton](https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id/#video-promosi)) |
 | Peta Kebun | Muhammad Wisnu Jaya Wardana | Peta lokasi kebun, pencarian kebun terdekat, kelola lokasi kebun milik sendiri |
 | Forum Komunitas | Khairani Hanifah Putri | Membuat, mengedit, dan menghapus postingan, komentar, like |
 | Searching LLM | Adrian Nathanael Setiawan | Pencarian produk dengan bahasa sehari-hari memakai LLM |
