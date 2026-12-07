@@ -103,7 +103,7 @@ class _MapPageState extends State<MapPage> {
   /// Arahkan kamera supaya semua marker (dan posisi pengguna) terlihat.
   void _fitToResults() {
     if (!_mapReady || _listView) return;
-    final points = [..._locations.map((loc) => loc.point), if (_userPoint != null) _userPoint!];
+    final points = [..._locations.map((loc) => loc.point), ?_userPoint];
     if (points.isEmpty) return;
     if (points.length == 1) {
       _mapController.move(points.first, 15);
