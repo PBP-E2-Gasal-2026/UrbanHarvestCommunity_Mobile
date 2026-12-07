@@ -3,6 +3,7 @@ import "dart:ui";
 
 import "package:material_ui/material_ui.dart";
 
+import "dotted_globe.dart";
 import "landing_style.dart";
 
 /// Section "Solusi Lengkap Urban Farming" dari `landing.html`.
@@ -14,7 +15,7 @@ class SolutionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cards = <Widget>[const _MarketplaceCard(), const _ForumCard(), const _SearchCard()];
+    final cards = <Widget>[const _MarketplaceCard(), const _ForumCard(), const _SearchCard(), const _MapCard()];
     return Padding(
       // py-20 px-4
       padding: const EdgeInsets.fromLTRB(16, 80, 16, 80),
@@ -333,6 +334,48 @@ class _SearchCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Penanda sama dengan web: Jakarta, Depok, Bandung.
+const _globeMarkers = [
+  GlobeMarker(-6.2088, 106.8456, 0.08),
+  GlobeMarker(-6.4025, 106.7942, 0.06),
+  GlobeMarker(-6.9175, 107.6191, 0.05),
+];
+
+class _MapCard extends StatelessWidget {
+  const _MapCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return SolutionCard(
+      title: "Peta Kebun & Titik Pengambilan",
+      description:
+          "Temukan lokasi kebun komunitas, kebun petani mitra, serta titik pengambilan hasil panen terdekat dari "
+          "lokasi Anda.",
+      visual: Padding(
+        padding: const EdgeInsets.only(top: 24), // mt-6
+        child: ClipRect(
+          child: SizedBox(
+            height: 288, // h-72
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // canvas 480px di -right-8 -bottom-52
+                Positioned(
+                  right: -32,
+                  bottom: -208,
+                  width: 480,
+                  height: 480,
+                  child: ExcludeSemantics(child: DottedGlobe(markers: _globeMarkers)),
+                ),
+              ],
+            ),
           ),
         ),
       ),
