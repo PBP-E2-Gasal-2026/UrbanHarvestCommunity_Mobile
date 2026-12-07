@@ -3,6 +3,8 @@ import "package:material_ui/material_ui.dart";
 import "../../utils/ai_search_api.dart";
 import "../../widgets/left_drawer.dart";
 import "../../widgets/market_theme.dart";
+import "../marketplace.dart";
+import "chat_intro.dart";
 import "chat_turn.dart";
 import "prompt_limits.dart";
 
@@ -79,6 +81,15 @@ class _AiSearchState extends State<AiSearch> {
     }
   }
 
+  void _askExample(String text) {
+    _prompt.text = text;
+    _submit();
+  }
+
+  void _openMarketplace() {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
+  }
+
   @override
   Widget build(BuildContext context) {
     return MarketPage(
@@ -89,10 +100,7 @@ class _AiSearchState extends State<AiSearch> {
           children: [
             Expanded(
               child: _turns.isEmpty
-                  ? const EmptyState(
-                      icon: Icons.auto_awesome_outlined,
-                      message: "Cari hasil kebun nyata di marketplace, cukup dengan bertanya.",
-                    )
+                  ? ChatIntro(onExample: _askExample, onOpenMarketplace: _openMarketplace)
                   : ListView.separated(
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),

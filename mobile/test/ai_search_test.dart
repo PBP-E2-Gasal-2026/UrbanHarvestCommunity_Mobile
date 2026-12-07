@@ -1,6 +1,7 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:urbanharvestcommunity/models/ai_search.dart";
+import "package:urbanharvestcommunity/screens/ai_search/chat_intro.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_turn.dart";
 import "package:urbanharvestcommunity/screens/ai_search/prompt_limits.dart";
 import "package:urbanharvestcommunity/screens/ai_search/thinking_panel.dart";
@@ -117,5 +118,22 @@ void main() {
 
     expect(find.text("Tidak dapat memproses"), findsOneWidget);
     expect(find.text("Koneksi terputus. Silakan coba lagi."), findsOneWidget);
+  });
+
+  testWidgets("intro sends the tapped example prompt", (tester) async {
+    String? asked;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MarketPage(
+          child: Scaffold(
+            body: ChatIntro(onExample: (text) => asked = text, onOpenMarketplace: () {}),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text("Tanya. Temukan. Panen."), findsOneWidget);
+    await tester.tap(find.text("Kompos di sekitar Bogor"));
+    expect(asked, "Kompos di sekitar Bogor");
   });
 }
