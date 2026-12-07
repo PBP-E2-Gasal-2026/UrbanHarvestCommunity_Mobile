@@ -4,6 +4,7 @@ import "../../utils/ai_search_api.dart";
 import "../../widgets/left_drawer.dart";
 import "../../widgets/market_theme.dart";
 import "chat_turn.dart";
+import "prompt_limits.dart";
 
 /// Halaman AI Search berbentuk percakapan, padanan `llm_searching/search.html`.
 class AiSearch extends StatefulWidget {
@@ -34,7 +35,9 @@ class _AiSearchState extends State<AiSearch> {
     super.dispose();
   }
 
-  bool get _canSend => !_submitting && _prompt.text.trim().isNotEmpty;
+  PromptLimits get _limits => PromptLimits.of(_prompt.text);
+
+  bool get _canSend => !_submitting && !_limits.overLimit && _prompt.text.trim().isNotEmpty;
 
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -106,6 +109,7 @@ class _AiSearchState extends State<AiSearch> {
   }
 
   Widget _composer() {
+    final limits = _limits;
     return GlassBar(
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 4, 6, 6),
@@ -114,37 +118,51 @@ class _AiSearchState extends State<AiSearch> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: MarketColors.line),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: TextField(
-                controller: _prompt,
-                minLines: 1,
-                maxLines: 6,
-                textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
-                decoration: const InputDecoration(
-                  hintText: "Tanya apa saja, misalnya: tomat di Depok di bawah Rp30.000 per kg",
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 10),
-                ),
+            TextField(
+              controller: _prompt,
+              minLines: 1,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(color: Colors.white, fontSize: 15),
+              decoration: const InputDecoration(
+                hintText: "Tanya apa saja, misalnya: tomat di Depok di bawah Rp30.000 per kg",
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 10),
               ),
             ),
-            const SizedBox(width: 8),
-            IconButton.filled(
-              tooltip: "Kirim pertanyaan",
-              onPressed: _canSend ? _submit : null,
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: MarketColors.surface,
-                disabledBackgroundColor: Colors.white.withValues(alpha: 0.3),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      limits.label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: limits.overLimit ? MarketColors.danger : Colors.white.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: "Kirim pertanyaan",
+                  onPressed: _canSend ? _submit : null,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: MarketColors.surface,
+                    disabledBackgroundColor: Colors.white.withValues(alpha: 0.3),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+                ),
+              ],
             ),
           ],
         ),

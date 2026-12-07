@@ -2,6 +2,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:urbanharvestcommunity/models/ai_search.dart";
 import "package:urbanharvestcommunity/screens/ai_search/chat_turn.dart";
+import "package:urbanharvestcommunity/screens/ai_search/prompt_limits.dart";
 import "package:urbanharvestcommunity/screens/ai_search/thinking_panel.dart";
 import "package:urbanharvestcommunity/widgets/market_theme.dart";
 
@@ -66,6 +67,20 @@ void main() {
     expect(interpretFilters(AiSearchFilters(), degraded: true), [
       "Rekomendasi AI belum tersedia, memakai hasil filter",
     ]);
+  });
+
+  test("enforces the 500 word and 5000 character prompt limits", () {
+    expect(PromptLimits.of("tomat  murah\ndi Depok").words, 4);
+    expect(PromptLimits.of("tomat").label, "1/500 kata");
+    expect(PromptLimits.of(List.filled(500, "a").join(" ")).overLimit, isFalse);
+
+    final tooManyWords = PromptLimits.of(List.filled(501, "a").join(" "));
+    expect(tooManyWords.overLimit, isTrue);
+    expect(tooManyWords.error, "Maksimal 500 kata. Kurangi kata sebelum mencari.");
+
+    final tooLong = PromptLimits.of("🍅" * 5001);
+    expect(tooLong.characters, 5001);
+    expect(tooLong.error, startsWith("Maksimal 5.000 karakter"));
   });
 
   testWidgets("renders a finished turn with products without overflow", (tester) async {
