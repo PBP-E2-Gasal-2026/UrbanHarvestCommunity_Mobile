@@ -113,7 +113,8 @@ class _FooterImage extends StatelessWidget {
   }
 }
 
-/// Form langganan pill kaca. Sama seperti web (`onsubmit="event.preventDefault()"`),
+/// Form langganan pill kaca, memakai ukuran `sm:` web (teks 14px, `.btn` normal)
+/// supaya target sentuh di ponsel cukup besar. Sama seperti web (`onsubmit="event.preventDefault()"`),
 /// form ini belum terhubung ke backend, jadi kirim hanya menutup keyboard.
 class SubscribeField extends StatefulWidget {
   const SubscribeField({super.key});
@@ -156,7 +157,7 @@ class _SubscribeFieldState extends State<SubscribeField> {
           children: [
             const Padding(
               padding: EdgeInsets.only(left: 16, right: 8),
-              child: Icon(Icons.mail_outline_rounded, size: 16, color: LandingColors.muted),
+              child: Icon(Icons.mail_outline_rounded, size: 20, color: LandingColors.muted),
             ),
             Expanded(
               child: TextField(
@@ -165,20 +166,20 @@ class _SubscribeFieldState extends State<SubscribeField> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
                 cursorColor: Colors.white,
-                style: LandingText.sansStyle(12),
+                style: LandingText.sansStyle(14),
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
                   hintText: "Alamat Email Anda",
-                  hintStyle: LandingText.sansStyle(12, color: LandingColors.muted),
+                  hintStyle: LandingText.sansStyle(14, color: LandingColors.muted),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 ),
               ),
             ),
-            PillButton(label: "Berlangganan", small: true, onPressed: _submit),
+            PillButton(label: "Berlangganan", onPressed: _submit),
           ],
         ),
       ),
