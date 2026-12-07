@@ -70,8 +70,8 @@ class HeroSection extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              // pt-28 pb-12 px-4 (pt dikurangi tinggi toolbar karena SafeArea)
-              padding: const EdgeInsets.fromLTRB(16, 80, 16, 48),
+              // pt-28 + pt-6 konten, pb-12, px-4
+              padding: const EdgeInsets.fromLTRB(16, 136, 16, 48),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
