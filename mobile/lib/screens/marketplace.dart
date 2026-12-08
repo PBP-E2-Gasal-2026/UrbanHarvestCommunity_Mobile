@@ -7,7 +7,6 @@ import "package:material_ui/material_ui.dart";
 import "../models/product.dart";
 import "../utils/api.dart";
 import "../utils/format.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/market_map.dart";
 import "../widgets/market_theme.dart";
 import "../widgets/product_card.dart";
@@ -291,7 +290,6 @@ class _MarketplaceState extends State<Marketplace> {
             ),
           ],
         ),
-        drawer: const LeftDrawer(),
         body: RefreshIndicator(
           onRefresh: _load,
           child: CustomScrollView(
