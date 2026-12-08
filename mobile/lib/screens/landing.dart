@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+import "package:shared_preferences/shared_preferences.dart";
 
 import "landing/hero_section.dart";
 import "landing/landing_footer.dart";
@@ -7,11 +8,20 @@ import "landing/solutions_section.dart";
 import "main_shell.dart";
 
 /// Landing page, padanan `api/templates/landing.html`.
+///
+/// Hanya tampil pada pembukaan pertama (lihat `SplashScreen`); setelah CTA
+/// ditekan, aplikasi berikutnya langsung dibuka di bottom navigation.
 class Landing extends StatelessWidget {
+  /// Kunci SharedPreferences yang menandai landing sudah pernah dilewati.
+  static const introSeenKey = "intro_seen";
+
   const Landing({super.key});
 
-  void _openMarketplace(BuildContext context) {
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const MainShell()));
+  Future<void> _openMarketplace(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(introSeenKey, true);
+    navigator.pushReplacement(MaterialPageRoute(builder: (context) => const MainShell()));
   }
 
   @override
