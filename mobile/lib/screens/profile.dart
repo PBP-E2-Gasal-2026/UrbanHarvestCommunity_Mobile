@@ -7,8 +7,6 @@ import "../widgets/left_drawer.dart";
 import "../widgets/product_card.dart";
 import "../widgets/market_theme.dart";
 import "community.dart";
-import "landing.dart";
-import "login.dart";
 import "marketplace/product_detail_page.dart";
 import "marketplace/seller_store_page.dart";
 import "merchant_edit.dart";
@@ -28,12 +26,9 @@ Future<void> logout(BuildContext context) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context)
       .showSnackBar(const SnackBar(content: Text("Kamu sudah keluar.")));
-  
-  Navigator.pushAndRemoveUntil(
-    context,
-    MaterialPageRoute(builder: (context) => const Landing()),
-    (route) => false,
-  );
+
+  // Tab Profil otomatis kembali ke form masuk lewat Api.authChanges.
+  Navigator.popUntil(context, (route) => route.isFirst);
 }
 
 class ProfilePage extends StatefulWidget {
@@ -108,14 +103,8 @@ class _ProfilePageState extends State<ProfilePage> {
     await _profileFuture;
   }
 
-  Future<void> _goToLogin() async {
-    await Api.clearToken();
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const Login()),
-    );
-  }
+  // Tab Profil menampilkan form masuk begitu token dihapus.
+  Future<void> _goToLogin() => Api.clearToken();
 
   Future<void> _goToEdit(UserProfile profile) async {
     
