@@ -153,12 +153,49 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  // Tombol Keluar ada di AppBar, jadi minta konfirmasi supaya tidak tersentuh tanpa sengaja.
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.logout_rounded, color: MarketColors.danger),
+        title: const Text("Keluar dari akun?"),
+        content: const Text("Kamu perlu masuk lagi untuk memakai keranjang, forum, dan AI\u00A0Search."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Batal"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: MarketColors.danger),
+            child: const Text("Keluar"),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) await logout(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     
     return MarketPage(
       child: Scaffold(
-        appBar: AppBar(title: const Text("Profil Saya")),
+        appBar: AppBar(
+          title: const Text("Profil Saya"),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton.icon(
+                onPressed: _confirmLogout,
+                style: TextButton.styleFrom(foregroundColor: MarketColors.danger),
+                icon: const Icon(Icons.logout_rounded, size: 20),
+                label: const Text("Keluar"),
+              ),
+            ),
+          ],
+        ),
         body: FutureBuilder<UserProfile>(
           future: _profileFuture,
           builder: (context, snapshot) {
@@ -294,14 +331,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     _merchantCard(profile),
                   ],
                   const SizedBox(height: 24),
-                  TextButton.icon(
-                    onPressed: () => logout(context),
-                    style: TextButton.styleFrom(
-                      foregroundColor: MarketColors.danger,
-                    ),
-                    icon: const Icon(Icons.logout),
-                    label: const Text("Keluar"),
-                  ),
                 ],
               ),
             );
