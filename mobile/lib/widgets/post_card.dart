@@ -3,6 +3,8 @@ import "package:material_ui/material_ui.dart";
 import "../models/post.dart";
 import "market_theme.dart";
 
+
+// Bahasa Indonesia
 String waktuLalu(String? iso) {
   final date = DateTime.tryParse(iso ?? "");
   if (date == null) return "";
@@ -72,7 +74,7 @@ class UserAvatar extends StatelessWidget {
       child: Text(
         name.isEmpty ? "?" : name[0].toUpperCase(),
         style: TextStyle(
-          color: MarketColors().brandSoft,
+          color: Colors.black, //Perlu dicek lagi
           fontWeight: FontWeight.w600,
           fontSize: size * 0.4,
         ),
