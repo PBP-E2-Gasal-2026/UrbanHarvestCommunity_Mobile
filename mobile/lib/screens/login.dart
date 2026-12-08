@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../utils/api.dart";
-import "../widgets/market_theme.dart";
+import "../widgets/auth_layout.dart";
 import "register.dart";
 
 class Login extends StatefulWidget {
@@ -66,76 +66,46 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
-    return MarketPage(
-      child: Scaffold(
-        appBar: AppBar(title: const Text("Masuk")),
-        body: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  "Masuk ke Urban Harvest",
-                  style: TextStyle(
-                    fontFamily: "PlayfairDisplay",
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  "Gunakan akun yang sama dengan situs web.",
-                  style: TextStyle(color: MarketColors.muted),
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _usernameController,
-                  decoration: const InputDecoration(labelText: "Username"),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Username tidak boleh kosong.";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: "Password"),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Password tidak boleh kosong.";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _login,
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text("Masuk"),
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const Register()),
-                    );
-                  },
-                  child: const Text("Belum punya akun? Daftar"),
-                ),
-              ],
+    return Form(
+      key: _formKey,
+      child: AutofillGroup(
+        child: AuthLayout(
+          title: "Masuk ke Urban Harvest",
+          subtitle: "Gunakan akun yang sama dengan situs web.",
+          fields: [
+            TextFormField(
+              controller: _usernameController,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.username],
+              decoration: const InputDecoration(labelText: "Username", prefixIcon: Icon(Icons.person_outline_rounded)),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return "Username tidak boleh kosong.";
+                }
+                return null;
+              },
             ),
+            const SizedBox(height: 16),
+            PasswordField(
+              controller: _passwordController,
+              autofillHints: const [AutofillHints.password],
+              onFieldSubmitted: (_) {
+                if (!_isLoading) _login();
+              },
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return "Password tidak boleh kosong.";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 24),
+            AuthSubmitButton(label: "Masuk", loading: _isLoading, onPressed: _login),
+          ],
+          footer: AuthSwitchLink(
+            question: "Belum punya akun?",
+            action: "Daftar",
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const Register())),
           ),
         ),
       ),

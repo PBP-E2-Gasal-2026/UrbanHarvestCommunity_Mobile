@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../utils/api.dart";
-import "../widgets/market_theme.dart";
+import "../widgets/auth_layout.dart";
 import "login.dart";
 
 class Register extends StatefulWidget  {
@@ -68,105 +68,96 @@ class _RegisterState extends State<Register> {
 
   @override
   Widget build(BuildContext context) {
-    return MarketPage(
-      child: Scaffold(
-        appBar: AppBar(title: const Text("Daftar")),
-        body: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  "Buat akun baru",
-                  style: TextStyle(
-                    fontFamily: "PlayfairDisplay",
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _usernameController,
-                  maxLength: 100,
-                  decoration: const InputDecoration(labelText: "Username"),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Username tidak boleh kosong.";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: "Email"),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Email tidak boleh kosong.";
-                    }
-                    if (!value.contains("@") || !value.contains(".")) {
-                      return "Format email tidak valid.";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: "Password",
-                    helperText:
-                        "Minimal 8 karakter dan ada simbol, misalnya ! @ # _",
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Password tidak boleh kosong.";
-                    }
-                    if (value.length < 8) {
-                      return "Password minimal 8 karakter.";
-                    }
-                    if (!RegExp(r"[^A-Za-z0-9]").hasMatch(value)) {
-                      return "Password harus mengandung minimal satu simbol.";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _passwordConfirmController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: "Konfirmasi password",
-                  ),
-                  validator: (value) {
-                    if (value != _passwordController.text) {
-                      return "Konfirmasi password tidak cocok.";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _register,
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text("Daftar"),
-                ),
-              ],
+    return Form(
+      key: _formKey,
+      child: AutofillGroup(
+        child: AuthLayout(
+          title: "Buat akun baru",
+          subtitle: "Satu akun untuk aplikasi dan situs web.",
+          fields: [
+            TextFormField(
+              controller: _usernameController,
+              maxLength: 100,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.newUsername],
+              decoration: const InputDecoration(
+                labelText: "Username",
+                prefixIcon: Icon(Icons.person_outline_rounded),
+                counterText: "",
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return "Username tidak boleh kosong.";
+                }
+                return null;
+              },
             ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(labelText: "Email", prefixIcon: Icon(Icons.mail_outline_rounded)),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return "Email tidak boleh kosong.";
+                }
+                if (!value.contains("@") || !value.contains(".")) {
+                  return "Format email tidak valid.";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            PasswordField(
+              controller: _passwordController,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.newPassword],
+              helperText: "Minimal 8 karakter dengan satu simbol, misalnya ! @ # _",
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return "Password tidak boleh kosong.";
+                }
+                if (value.length < 8) {
+                  return "Password minimal 8 karakter.";
+                }
+                if (!RegExp(r"[^A-Za-z0-9]").hasMatch(value)) {
+                  return "Password harus mengandung minimal satu simbol.";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            PasswordField(
+              controller: _passwordConfirmController,
+              label: "Konfirmasi password",
+              onFieldSubmitted: (_) {
+                if (!_isLoading) _register();
+              },
+              validator: (value) {
+                if (value != _passwordController.text) {
+                  return "Konfirmasi password tidak cocok.";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 24),
+            AuthSubmitButton(label: "Daftar", loading: _isLoading, onPressed: _register),
+          ],
+          footer: AuthSwitchLink(
+            question: "Sudah punya akun?",
+            action: "Masuk",
+            onPressed: () {
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              } else {
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Login()));
+              }
+            },
           ),
         ),
       ),
     );
   }
 }
-
