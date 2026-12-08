@@ -2,21 +2,70 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:urbanharvestcommunity/main.dart';
+import 'package:urbanharvestcommunity/screens/main_shell.dart';
 import 'package:urbanharvestcommunity/utils/format.dart';
 
+/// Label tab di bottom navigation (Marketplace juga punya tombol "Peta").
+Finder _tab(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
+Future<void> _pumpShell(WidgetTester tester) async {
+  await tester.pumpWidget(const MaterialApp(home: MainShell()));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('drawer bisa pindah ke marketplace', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const MyApp());
-    expect(find.text('Growing The\nFuture of Agriculture'), findsOneWidget);
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    await tester.tap(find.byIcon(Icons.menu));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Marketplace'));
-    await tester.pumpAndSettle();
+  testWidgets('bottom navigation punya lima tab dan dibuka di Market', (tester) async {
+    await _pumpShell(tester);
 
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    for (final label in ['Market', 'Peta', 'AI', 'Forum', 'Profil']) {
+      expect(_tab(label), findsOneWidget, reason: label);
+    }
     expect(find.text('Cari sayur, buah, bibit...'), findsOneWidget);
+  });
+
+  testWidgets('pindah tab menampilkan halaman tujuan', (tester) async {
+    await _pumpShell(tester);
+
+    await tester.tap(_tab('Forum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forum Komunitas'), findsOneWidget);
+
+    await tester.tap(_tab('AI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk terlebih dahulu untuk bertanya ke AI Search.'), findsOneWidget);
+  });
+
+  testWidgets('tab Profil menampilkan form masuk untuk tamu', (tester) async {
+    await _pumpShell(tester);
+
+    await tester.tap(_tab('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk ke Urban Harvest'), findsOneWidget);
+    expect(find.text('Belum punya akun? Daftar'), findsOneWidget);
+  });
+
+  testWidgets('tab Profil menampilkan profil saat sudah masuk', (tester) async {
+    SharedPreferences.setMockInitialValues({'token': 'abc'});
+    await _pumpShell(tester);
+
+    await tester.tap(_tab('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profil Saya'), findsOneWidget);
+    expect(find.text('Masuk ke Urban Harvest'), findsNothing);
+  });
+
+  testWidgets('tombol kembali di tab lain kembali ke Market', (tester) async {
+    await _pumpShell(tester);
+    await tester.tap(_tab('Forum'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Cari sayur, buah, bibit...'), findsOneWidget);
+    expect(find.text('Forum Komunitas'), findsNothing);
   });
 
   test('format rupiah', () {
