@@ -68,6 +68,21 @@ void main() {
     expect(find.text('Forum Komunitas'), findsNothing);
   });
 
+  testWidgets('AppTabs.go menutup halaman di atas shell lalu pindah tab', (tester) async {
+    await _pumpShell(tester);
+    final shellContext = tester.element(find.byType(NavigationBar));
+    Navigator.of(shellContext).push(
+      MaterialPageRoute(builder: (context) => const Scaffold(body: Text('Halaman detail'))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Halaman detail'), findsOneWidget);
+
+    AppTabs.go(tester.element(find.text('Halaman detail')), AppTab.forum);
+    await tester.pumpAndSettle();
+    expect(find.text('Halaman detail'), findsNothing);
+    expect(find.text('Forum Komunitas'), findsOneWidget);
+  });
+
   test('format rupiah', () {
     expect(rupiah(7000), 'Rp7.000');
     expect(rupiah(1250000), 'Rp1.250.000');
