@@ -29,6 +29,21 @@ class Api {
 
   static String? _username;
 
+  static Future<void> saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString("token", token);
+    _username = null;
+  }
+
+  static Future<void> clearToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove("token");
+    _username = null;
+  }
+
+  static Future<bool> isLoggedIn() async => await getToken() != null;
+
+
   static Future<String?> getUsername() async {
     if (_username != null) return _username;
     if (await getToken() == null) return null;
