@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:flutter/foundation.dart";
 import "package:http/http.dart" as http;
 import "package:http_parser/http_parser.dart";
 import "package:image_picker/image_picker.dart";
@@ -29,16 +30,22 @@ class Api {
 
   static String? _username;
 
+  /// Naik setiap kali pengguna masuk atau keluar, supaya tab yang tetap hidup
+  /// di bottom navigation (profil, AI Search, forum) bisa memuat ulang statusnya.
+  static final ValueNotifier<int> authChanges = ValueNotifier(0);
+
   static Future<void> saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString("token", token);
     _username = null;
+    authChanges.value++;
   }
 
   static Future<void> clearToken() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove("token");
     _username = null;
+    authChanges.value++;
   }
 
   static Future<bool> isLoggedIn() async => await getToken() != null;
