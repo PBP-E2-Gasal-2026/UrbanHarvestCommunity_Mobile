@@ -3,9 +3,9 @@ import "package:material_ui/material_ui.dart";
 import "../models/product.dart";
 import "../models/user_profile.dart";
 import "../utils/api.dart";
+import "../utils/app_tabs.dart";
 import "../widgets/product_card.dart";
 import "../widgets/market_theme.dart";
-import "community.dart";
 import "marketplace/product_detail_page.dart";
 import "marketplace/seller_store_page.dart";
 import "merchant_edit.dart";
@@ -366,10 +366,7 @@ class _ProfilePageState extends State<ProfilePage> {
               style: TextStyle(color: MarketColors.muted),
             ),
             TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const Community()),
-              ),
+              onPressed: () => AppTabs.go(context, AppTab.forum),
               child: const Text("Mulai di forum"),
             ),
           ],

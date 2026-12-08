@@ -5,7 +5,7 @@ import "../../utils/api.dart";
 import "../../widgets/market_theme.dart";
 import "../login.dart";
 import "../../utils/prompt_limitation.dart";
-import "../marketplace.dart";
+import "../../utils/app_tabs.dart";
 import "chat_intro.dart";
 import "chat_turn.dart";
 
@@ -104,7 +104,7 @@ class _AiSearchState extends State<AiSearch> {
   }
 
   void _openMarketplace() {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
+    AppTabs.go(context, AppTab.market);
   }
 
   @override

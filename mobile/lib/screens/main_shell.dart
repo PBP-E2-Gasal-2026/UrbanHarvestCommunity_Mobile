@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../utils/app_tabs.dart";
 import "../widgets/market_theme.dart";
 import "ai_search/chat_interface.dart";
 import "community.dart";
@@ -7,20 +8,7 @@ import "map.dart";
 import "marketplace.dart";
 import "profile_tab.dart";
 
-/// Lima tujuan utama di bottom navigation, urut dari kiri ke kanan.
-enum AppTab { market, map, ai, forum, profile }
-
-/// Tab yang sedang aktif. Halaman mana pun (termasuk yang dibuka di atas shell)
-/// bisa pindah tab lewat [AppTabs.go] tanpa menumpuk salinan halaman baru.
-class AppTabs {
-  static final ValueNotifier<AppTab> current = ValueNotifier(AppTab.market);
-
-  /// Tutup semua halaman di atas shell lalu tampilkan [tab].
-  static void go(BuildContext context, AppTab tab) {
-    Navigator.of(context).popUntil((route) => route.isFirst);
-    current.value = tab;
-  }
-}
+export "../utils/app_tabs.dart";
 
 /// Kerangka utama aplikasi: isi tab di atas, bottom navigation di bawah.
 ///
