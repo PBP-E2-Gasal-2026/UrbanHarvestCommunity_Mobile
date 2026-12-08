@@ -2,7 +2,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../utils/ai_search_api.dart";
 import "../../utils/api.dart";
-import "../../widgets/left_drawer.dart";
 import "../../widgets/market_theme.dart";
 import "../login.dart";
 import "../../utils/prompt_limitation.dart";
@@ -113,7 +112,6 @@ class _AiSearchState extends State<AiSearch> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(title: const Text("AI Search")),
-        drawer: const LeftDrawer(),
         body: switch (_loggedIn) {
           null => const Center(child: CircularProgressIndicator()),
           false => EmptyState(

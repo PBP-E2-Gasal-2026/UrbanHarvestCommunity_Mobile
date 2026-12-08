@@ -3,7 +3,6 @@ import "package:material_ui/material_ui.dart";
 import "../models/product.dart";
 import "../models/user_profile.dart";
 import "../utils/api.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/product_card.dart";
 import "../widgets/market_theme.dart";
 import "community.dart";
@@ -160,7 +159,6 @@ class _ProfilePageState extends State<ProfilePage> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(title: const Text("Profil Saya")),
-        drawer: const LeftDrawer(),
         body: FutureBuilder<UserProfile>(
           future: _profileFuture,
           builder: (context, snapshot) {
