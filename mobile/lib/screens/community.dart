@@ -34,7 +34,16 @@ class _CommunityState extends State<Community> {
   void initState() {
     super.initState();
     _load();
+    Api.authChanges.addListener(_onAuthChanged);
   }
+
+  @override
+  void dispose() {
+    Api.authChanges.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() => _load(silent: true);
 
   Future<void> _load({bool silent = false}) async {
     if (!silent) {

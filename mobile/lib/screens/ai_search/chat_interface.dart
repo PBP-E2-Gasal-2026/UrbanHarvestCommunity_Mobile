@@ -34,6 +34,7 @@ class _AiSearchState extends State<AiSearch> {
     super.initState();
     _prompt.addListener(() => setState(() {}));
     _checkLogin();
+    Api.authChanges.addListener(_checkLogin);
   }
 
   Future<void> _checkLogin() async {
@@ -43,12 +44,12 @@ class _AiSearchState extends State<AiSearch> {
 
   Future<void> _openLogin() async {
     await Navigator.push(context, MaterialPageRoute(builder: (context) => const Login()));
-    await _checkLogin();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    Api.authChanges.removeListener(_checkLogin);
     _prompt.dispose();
     _scroll.dispose();
     super.dispose();
