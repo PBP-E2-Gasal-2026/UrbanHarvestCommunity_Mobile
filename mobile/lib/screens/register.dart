@@ -1,7 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
 import "../utils/api.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/market_theme.dart";
 import "login.dart";
 
@@ -72,7 +71,6 @@ class _RegisterState extends State<Register> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(title: const Text("Daftar")),
-        drawer: const LeftDrawer(),
         body: Form(
           key: _formKey,
           child: SingleChildScrollView(

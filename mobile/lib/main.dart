@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/landing.dart';
+import 'screens/main_shell.dart';
 
 void main() {
   runApp(const MyApp());
@@ -15,7 +15,7 @@ class MyApp extends StatelessWidget {
       title: 'Urban Harvest Community',
       theme: ThemeData(colorSchemeSeed: const Color(0xFF059669)),
       debugShowCheckedModeBanner: false,
-      home: const Landing(),
+      home: const MainShell(),
     );
   }
 }

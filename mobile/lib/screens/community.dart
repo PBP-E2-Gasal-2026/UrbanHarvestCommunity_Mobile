@@ -2,7 +2,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../models/post.dart";
 import "../utils/api.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/market_theme.dart";
 import "../widgets/post_card.dart";
 import "community/post_detail_page.dart";
@@ -34,7 +33,16 @@ class _CommunityState extends State<Community> {
   void initState() {
     super.initState();
     _load();
+    Api.authChanges.addListener(_onAuthChanged);
   }
+
+  @override
+  void dispose() {
+    Api.authChanges.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() => _load(silent: true);
 
   Future<void> _load({bool silent = false}) async {
     if (!silent) {
@@ -154,7 +162,6 @@ class _CommunityState extends State<Community> {
               ],
             ),
           ),
-          drawer: const LeftDrawer(),
           body: _body(),
         ),
       ),

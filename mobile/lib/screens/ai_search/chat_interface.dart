@@ -2,11 +2,10 @@ import "package:material_ui/material_ui.dart";
 
 import "../../utils/ai_search_api.dart";
 import "../../utils/api.dart";
-import "../../widgets/left_drawer.dart";
 import "../../widgets/market_theme.dart";
 import "../login.dart";
 import "../../utils/prompt_limitation.dart";
-import "../marketplace.dart";
+import "../../utils/app_tabs.dart";
 import "chat_intro.dart";
 import "chat_turn.dart";
 
@@ -34,6 +33,7 @@ class _AiSearchState extends State<AiSearch> {
     super.initState();
     _prompt.addListener(() => setState(() {}));
     _checkLogin();
+    Api.authChanges.addListener(_checkLogin);
   }
 
   Future<void> _checkLogin() async {
@@ -43,12 +43,12 @@ class _AiSearchState extends State<AiSearch> {
 
   Future<void> _openLogin() async {
     await Navigator.push(context, MaterialPageRoute(builder: (context) => const Login()));
-    await _checkLogin();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    Api.authChanges.removeListener(_checkLogin);
     _prompt.dispose();
     _scroll.dispose();
     super.dispose();
@@ -104,7 +104,7 @@ class _AiSearchState extends State<AiSearch> {
   }
 
   void _openMarketplace() {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
+    AppTabs.go(context, AppTab.market);
   }
 
   @override
@@ -112,7 +112,6 @@ class _AiSearchState extends State<AiSearch> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(title: const Text("AI Search")),
-        drawer: const LeftDrawer(),
         body: switch (_loggedIn) {
           null => const Center(child: CircularProgressIndicator()),
           false => EmptyState(

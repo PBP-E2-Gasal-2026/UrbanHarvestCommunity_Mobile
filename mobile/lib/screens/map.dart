@@ -7,7 +7,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../models/garden_location.dart";
 import "../utils/map_api.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/market_map.dart";
 import "../widgets/market_theme.dart";
 import "map/location_detail_page.dart";
@@ -196,7 +195,6 @@ class _MapPageState extends State<MapPage> {
             ),
           ],
         ),
-        drawer: const LeftDrawer(),
         body: Column(
           children: [
             _header(),
