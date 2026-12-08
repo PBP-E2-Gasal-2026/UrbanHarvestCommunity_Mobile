@@ -1,9 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../utils/api.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/market_theme.dart";
-import "landing.dart";
 import "register.dart";
 
 class Login extends StatefulWidget {
@@ -46,15 +44,9 @@ class _LoginState extends State<Login> {
         ),
       );
 
-      // untuk berpindah halaman
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context, true);
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const Landing()),
-        );
-      }
+      // Dibuka dari halaman lain: kembali ke sana. Di tab Profil, tab
+      // otomatis berganti ke halaman profil lewat Api.authChanges.
+      if (Navigator.canPop(context)) Navigator.pop(context, true);
     } on ApiException catch (e) {
       final message = e.status == 400
           ? "Username atau password tidak valid."
@@ -77,7 +69,6 @@ class _LoginState extends State<Login> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(title: const Text("Masuk")),
-        drawer: const LeftDrawer(),
         body: Form(
           key: _formKey,
           child: SingleChildScrollView(

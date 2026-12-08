@@ -3,12 +3,9 @@ import "package:material_ui/material_ui.dart";
 import "../models/product.dart";
 import "../models/user_profile.dart";
 import "../utils/api.dart";
-import "../widgets/left_drawer.dart";
+import "../utils/app_tabs.dart";
 import "../widgets/product_card.dart";
 import "../widgets/market_theme.dart";
-import "community.dart";
-import "landing.dart";
-import "login.dart";
 import "marketplace/product_detail_page.dart";
 import "marketplace/seller_store_page.dart";
 import "merchant_edit.dart";
@@ -28,12 +25,9 @@ Future<void> logout(BuildContext context) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context)
       .showSnackBar(const SnackBar(content: Text("Kamu sudah keluar.")));
-  
-  Navigator.pushAndRemoveUntil(
-    context,
-    MaterialPageRoute(builder: (context) => const Landing()),
-    (route) => false,
-  );
+
+  // Tab Profil otomatis kembali ke form masuk lewat Api.authChanges.
+  Navigator.popUntil(context, (route) => route.isFirst);
 }
 
 class ProfilePage extends StatefulWidget {
@@ -108,14 +102,8 @@ class _ProfilePageState extends State<ProfilePage> {
     await _profileFuture;
   }
 
-  Future<void> _goToLogin() async {
-    await Api.clearToken();
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const Login()),
-    );
-  }
+  // Tab Profil menampilkan form masuk begitu token dihapus.
+  Future<void> _goToLogin() => Api.clearToken();
 
   Future<void> _goToEdit(UserProfile profile) async {
     
@@ -171,7 +159,6 @@ class _ProfilePageState extends State<ProfilePage> {
     return MarketPage(
       child: Scaffold(
         appBar: AppBar(title: const Text("Profil Saya")),
-        drawer: const LeftDrawer(),
         body: FutureBuilder<UserProfile>(
           future: _profileFuture,
           builder: (context, snapshot) {
@@ -379,10 +366,7 @@ class _ProfilePageState extends State<ProfilePage> {
               style: TextStyle(color: MarketColors.muted),
             ),
             TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const Community()),
-              ),
+              onPressed: () => AppTabs.go(context, AppTab.forum),
               child: const Text("Mulai di forum"),
             ),
           ],

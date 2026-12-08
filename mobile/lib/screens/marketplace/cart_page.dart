@@ -2,9 +2,9 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/cart.dart";
 import "../../utils/api.dart";
+import "../../utils/app_tabs.dart";
 import "../../utils/format.dart";
 import "../../widgets/market_theme.dart";
-import "../marketplace.dart";
 import "orders_page.dart";
 import "product_detail_page.dart";
 import "seller_store_page.dart";
@@ -144,10 +144,7 @@ class _CartPageState extends State<CartPage> {
         icon: Icons.shopping_bag_outlined,
         message: "Keranjangmu masih kosong.",
         action: OutlinedButton(
-          onPressed: () {
-            Navigator.popUntil(context, (route) => route.isFirst);
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
-          },
+          onPressed: () => AppTabs.go(context, AppTab.market),
           child: const Text("Jelajahi marketplace"),
         ),
       );
