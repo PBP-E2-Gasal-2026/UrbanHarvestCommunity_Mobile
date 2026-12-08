@@ -7,14 +7,14 @@ import "landing/hero_section.dart";
 import "landing/landing_footer.dart";
 import "landing/landing_style.dart";
 import "landing/solutions_section.dart";
-import "marketplace.dart";
+import "main_shell.dart";
 
 /// Landing page, padanan `api/templates/landing.html`.
 class Landing extends StatelessWidget {
   const Landing({super.key});
 
   void _openMarketplace(BuildContext context) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => const Marketplace()));
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const MainShell()));
   }
 
   @override
