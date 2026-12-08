@@ -45,13 +45,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets("hero CTA opens the marketplace", (tester) async {
+  testWidgets("hero CTA opens the bottom navigation and remembers the intro", (tester) async {
     await _pumpLanding(tester);
 
     await tester.tap(find.text("Jelajahi Solusi Panen"));
     await tester.pumpAndSettle();
 
     expect(find.text("Cari sayur, buah, bibit..."), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(Landing), findsNothing, reason: "landing diganti, tidak ditumpuk");
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(Landing.introSeenKey), isTrue);
   });
 
   testWidgets("globe animates only while it is on screen", (tester) async {
