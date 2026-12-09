@@ -67,17 +67,23 @@ class ProfilePost {
   final String id;
   final String content;
   final String createdAt;
+  final int likeCount;
+  final int commentCount;
 
   ProfilePost({
     required this.id,
     required this.content,
     required this.createdAt,
+    this.likeCount = 0,
+    this.commentCount = 0,
   });
 
   factory ProfilePost.fromJson(Map<String, dynamic> json) => ProfilePost(
     id: json["id"] ?? "",
     content: json["content"] ?? "",
     createdAt: json["created_at"] ?? "",
+    likeCount: json["like_count"] ?? 0,
+    commentCount: json["comment_count"] ?? 0,
   );
 
   // Tanggal 
