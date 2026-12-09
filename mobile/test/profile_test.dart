@@ -7,6 +7,7 @@ import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:urbanharvestcommunity/screens/community/post_detail_page.dart";
 import "package:urbanharvestcommunity/screens/profile.dart";
+import "package:urbanharvestcommunity/utils/app_tabs.dart";
 
 Map<String, dynamic> _post(int i) => {
   "id": "post-$i",
@@ -21,8 +22,11 @@ Map<String, dynamic> _post(int i) => {
   "comments": [],
 };
 
+int profileFetches = 0;
+
 final api = MockClient((request) async {
   final path = request.url.path;
+  if (path == "/auth/api/profile/") profileFetches++;
   Object body;
   var status = 200;
   if (path == "/auth/api/profile/") {
@@ -80,5 +84,22 @@ void main() {
     }, () => api);
 
     expect(find.byType(PostDetailPage), findsOneWidget);
+  });
+
+  testWidgets("tapping the active Profil tab reloads without a full-page spinner", (tester) async {
+    await _pumpProfile(tester);
+    AppTabs.current.value = AppTab.profile;
+    final before = profileFetches;
+
+    await http.runWithClient(() async {
+      AppTabs.select(AppTab.profile);
+      await tester.pump();
+      expect(find.text("sari"), findsOneWidget, reason: "profil lama tetap tampil");
+      await tester.pumpAndSettle();
+    }, () => api);
+
+    expect(profileFetches, greaterThan(before));
+    expect(find.text("sari"), findsOneWidget);
+    AppTabs.current.value = AppTab.market;
   });
 }
