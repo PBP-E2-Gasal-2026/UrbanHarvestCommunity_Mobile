@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../models/post.dart";
 import "../utils/api.dart";
+import "../utils/app_tabs.dart";
 import "../widgets/market_theme.dart";
 import "../widgets/post_card.dart";
 import "community/post_detail_page.dart";
@@ -18,7 +19,17 @@ class Community extends StatefulWidget {
 }
 
 
-class _CommunityState extends State<Community> {
+class _CommunityState extends State<Community> with TabRefresh {
+  @override
+  final AppTab tab = AppTab.forum;
+  @override
+  final refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
+  @override
+  final ScrollController tabScrollController = ScrollController();
+
+  @override
+  Future<void> refreshSilently() => _load(silent: true);
+
   final Set<String> _liking = {};
 
   List<Post> _posts = [];
@@ -39,6 +50,7 @@ class _CommunityState extends State<Community> {
   @override
   void dispose() {
     Api.authChanges.removeListener(_onAuthChanged);
+    tabScrollController.dispose();
     super.dispose();
   }
 
@@ -182,9 +194,11 @@ class _CommunityState extends State<Community> {
       );
     }
     return RefreshIndicator(
+      key: refreshIndicatorKey,
       // Postingan lama tetap tampil selama dimuat ulang.
       onRefresh: () => _load(silent: true),
       child: CustomScrollView(
+        controller: tabScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(child: _composer()),
