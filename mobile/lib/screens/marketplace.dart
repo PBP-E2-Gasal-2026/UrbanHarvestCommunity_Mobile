@@ -6,8 +6,8 @@ import "package:material_ui/material_ui.dart";
 
 import "../models/product.dart";
 import "../utils/api.dart";
+import "../utils/app_tabs.dart";
 import "../utils/format.dart";
-import "../widgets/left_drawer.dart";
 import "../widgets/market_map.dart";
 import "../widgets/market_theme.dart";
 import "../widgets/product_card.dart";
@@ -61,7 +61,21 @@ class Marketplace extends StatefulWidget {
   State<Marketplace> createState() => _MarketplaceState();
 }
 
-class _MarketplaceState extends State<Marketplace> {
+class _MarketplaceState extends State<Marketplace> with TabRefresh {
+  @override
+  final AppTab tab = AppTab.market;
+  @override
+  final refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
+  @override
+  ScrollController get tabScrollController => _scrollController;
+
+  @override
+  Future<void> refreshSilently() async {
+    // Jangan ganti daftar saat pengguna sudah memuat halaman berikutnya.
+    if (!_showSections && _page > 1) return;
+    await _load(silent: true);
+  }
+
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   Timer? _debounce;
@@ -131,11 +145,13 @@ class _MarketplaceState extends State<Marketplace> {
     return query;
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final query = _query();
       final facetQuery = Map<String, dynamic>.from(query)..remove("category");
@@ -167,7 +183,13 @@ class _MarketplaceState extends State<Marketplace> {
         _allCount = facets["all_count"];
       });
     } catch (e) {
-      setState(() => _error = e.toString());
+      // Refresh diam-diam yang gagal tetap menampilkan data lama.
+      if (!mounted) return;
+      if (silent) {
+        showMessage(context, "Marketplace belum bisa diperbarui. Coba lagi nanti.", error: true);
+      } else {
+        setState(() => _error = e.toString());
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -291,9 +313,10 @@ class _MarketplaceState extends State<Marketplace> {
             ),
           ],
         ),
-        drawer: const LeftDrawer(),
         body: RefreshIndicator(
-          onRefresh: _load,
+          key: refreshIndicatorKey,
+          // Produk lama tetap tampil selama dimuat ulang.
+          onRefresh: () => _load(silent: true),
           child: CustomScrollView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),

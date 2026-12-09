@@ -12,7 +12,7 @@ Aplikasi mobile Urban Harvest Community yang dibuat dengan Flutter. Aplikasi ini
 | --- | --- | --- |
 | Adrian Nathanael Setiawan | 2506591053 | Searching LLM |
 | Khairani Hanifah Putri | 2506587371 | Forum Komunitas |
-| Adriana Ainurrahmah Damanik | 2506656375 | Marketplace Discovery |
+| Adriana Ainurrahmah Damanik | 2506656375 | Marketplace Discovery, Video Promosi |
 | Vania Apsari Nailah Putri Difa | 2506615103 | Autentikasi & Pengguna |
 | Muhammad Wisnu Jaya Wardana | 2506615236 | Peta Kebun |
 
@@ -28,6 +28,7 @@ Tujuannya supaya hasil kebun urban lebih mudah sampai ke pembeli terdekat tanpa 
 | --- | --- | --- |
 | Autentikasi & Pengguna | Vania Apsari Nailah Putri Difa | Login, register, logout, profil pengguna, pengajuan menjadi penjual, profil toko (merchant) |
 | Marketplace Discovery | Adriana Ainurrahmah Damanik | Katalog dengan pencarian, filter kategori/harga/lokasi, peta produk, detail produk, ulasan, halaman toko penjual, keranjang, checkout, pesanan, penjualan, kelola produk (tambah/edit/arsip/hapus, upload foto, titik pengambilan di peta) |
+| Video Promosi | Adriana Ainurrahmah Damanik | Video promosi aplikasi mobile dan situs web ([tonton](https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id/#video-promosi)) |
 | Peta Kebun | Muhammad Wisnu Jaya Wardana | Peta lokasi kebun, pencarian kebun terdekat, kelola lokasi kebun milik sendiri |
 | Forum Komunitas | Khairani Hanifah Putri | Membuat, mengedit, dan menghapus postingan, komentar, like |
 | Searching LLM | Adrian Nathanael Setiawan | Pencarian produk dengan bahasa sehari-hari memakai LLM |
@@ -58,7 +59,7 @@ Endpoint utama per modul:
 | --- | --- |
 | Autentikasi | `/auth/api/login/`, `/auth/api/register/`, `/auth/api/logout/`, `/auth/api/profile/`, `/auth/api/seller/apply/`, `/auth/api/merchant/` |
 | Marketplace | `/marketplace/api/search/`, `/marketplace/api/products/<id>/`, `/marketplace/api/sellers/<username>/`, `/marketplace/api/cart/`, `/marketplace/api/checkout/`, `/marketplace/api/orders/`, `/marketplace/api/my-products/` |
-| Peta Kebun | `/map/api/locations/`, `/map/api/nearby/`, `/map/api/mine/` |
+| Peta Kebun | `/map/api/locations/`, `/map/api/nearby/`, `/map/api/mine/`, `/map/api/locations/<id>/` |
 | Forum | `/forum/api/posts/`, `/forum/api/posts/<id>/comments/`, `/forum/api/posts/<id>/like/` |
 | Searching LLM | `/llm-search/api/jobs/`, `/llm-search/api/jobs/<id>/` |
 
@@ -79,15 +80,22 @@ cd api
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_marketplace
+python manage.py seed_map
 python manage.py runserver
 ```
 
-Mobile. Secara default aplikasi terhubung ke server PWS. Untuk backend lokal di emulator Android, tambahkan `--dart-define=API_URL=http://10.0.2.2:8000`:
+Mobile (bawaan memakai API di deployment PWS):
 
 ```bash
 cd mobile
 flutter pub get
-flutter run --dart-define=API_URL=http://10.0.2.2:8000
+flutter run
+```
+
+Untuk memakai backend lokal dari emulator Android:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
 ## Tautan
@@ -95,3 +103,4 @@ flutter run --dart-define=API_URL=http://10.0.2.2:8000
 * **Deployment Web:** https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id
 * **Desain Figma:** https://www.figma.com/design/uW8pusibGXhxVVTBWcD7JE/Untitled
 * **APK:** menyusul setelah Checkpoint 1
+* **Video Promosi (web & mobile):** https://adrian-nathanael-midterm-project.pws.cs.ui.ac.id/#video-promosi
