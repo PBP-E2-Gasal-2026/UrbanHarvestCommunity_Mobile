@@ -44,7 +44,41 @@ void main() {
     await tester.tap(_tab('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Masuk ke Urban Harvest'), findsOneWidget);
-    expect(find.text('Belum punya akun? Daftar'), findsOneWidget);
+    expect(find.text('Belum punya akun?'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Daftar'), findsOneWidget);
+  });
+
+  testWidgets('form masuk berada di tengah dengan lebar terbatas', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpShell(tester);
+    await tester.tap(_tab('Profil'));
+    await tester.pumpAndSettle();
+
+    final card = tester.getRect(find.byType(Card));
+    expect(card.width, lessThanOrEqualTo(400));
+    expect(card.center.dx, closeTo(600, 1));
+    expect(find.byType(AppBar), findsNothing, reason: 'tab Profil tidak punya tujuan kembali');
+  });
+
+  testWidgets('daftar dibuka dari form masuk dan bisa kembali', (tester) async {
+    await _pumpShell(tester);
+    await tester.tap(_tab('Profil'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.widgetWithText(TextButton, 'Daftar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Daftar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buat akun baru'), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+
+    await tester.ensureVisible(find.widgetWithText(TextButton, 'Masuk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Masuk'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk ke Urban Harvest'), findsOneWidget);
   });
 
   testWidgets('tab Profil menampilkan profil saat sudah masuk', (tester) async {
@@ -55,6 +89,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profil Saya'), findsOneWidget);
     expect(find.text('Masuk ke Urban Harvest'), findsNothing);
+  });
+
+  testWidgets('tombol Keluar di AppBar profil meminta konfirmasi', (tester) async {
+    SharedPreferences.setMockInitialValues({'token': 'abc'});
+    await _pumpShell(tester);
+    await tester.tap(_tab('Profil'));
+    await tester.pumpAndSettle();
+
+    final logout = find.descendant(of: find.byType(AppBar), matching: find.text('Keluar'));
+    expect(logout, findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.logout_rounded)), findsOneWidget);
+
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profil Saya'), findsOneWidget, reason: 'batal tidak mengeluarkan akun');
+
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Keluar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk ke Urban Harvest'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('token'), isNull);
   });
 
   testWidgets('tombol kembali di tab lain kembali ke Market', (tester) async {
