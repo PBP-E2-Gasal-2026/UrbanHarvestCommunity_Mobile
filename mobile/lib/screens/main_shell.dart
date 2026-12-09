@@ -58,7 +58,7 @@ class _MainShellState extends State<MainShell> {
       // Tombol kembali di tab lain mengarah ke Market dulu sebelum keluar aplikasi.
       canPop: current == AppTab.market,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) AppTabs.current.value = AppTab.market;
+        if (!didPop) AppTabs.select(AppTab.market);
       },
       child: Theme(
         data: marketTheme,
@@ -76,7 +76,7 @@ class _MainShellState extends State<MainShell> {
           ),
           bottomNavigationBar: _BottomBar(
             current: current,
-            onSelected: (tab) => AppTabs.current.value = tab,
+            onSelected: AppTabs.select,
           ),
         ),
       ),

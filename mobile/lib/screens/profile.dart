@@ -38,7 +38,30 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageState extends State<ProfilePage> with TabRefresh {
+  @override
+  final AppTab tab = AppTab.profile;
+  @override
+  final refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
+  @override
+  final ScrollController tabScrollController = ScrollController();
+
+  @override
+  Future<void> refreshSilently() async {
+    try {
+      final profile = await _fetchProfile();
+      if (mounted) setState(() => _profileFuture = Future.value(profile));
+    } catch (_) {
+      // Data lama tetap tampil; tarik untuk refresh akan menampilkan errornya.
+    }
+  }
+
+  @override
+  void dispose() {
+    tabScrollController.dispose();
+    super.dispose();
+  }
+
   
   late Future<UserProfile> _profileFuture;
   
@@ -201,7 +224,8 @@ class _ProfilePageState extends State<ProfilePage> {
           future: _profileFuture,
           builder: (context, snapshot) {
             
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            // Spinner hanya saat pertama memuat; saat refresh, data lama tetap tampil.
+            if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
 
@@ -225,8 +249,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
             final profile = snapshot.data!;
             return RefreshIndicator(
+              key: refreshIndicatorKey,
               onRefresh: _refresh,
               child: ListView(
+                controller: tabScrollController,
                 padding: const EdgeInsets.all(16),
                 children: [
                   _header(profile),
