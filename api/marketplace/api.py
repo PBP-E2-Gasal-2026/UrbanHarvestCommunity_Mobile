@@ -12,7 +12,14 @@ from . import cart
 from .forms import ProductForm
 from .models import CartItem, Order, OrderItem, Product
 from .permissions import can_manage, is_seller
-from .services import category_facets, search_products, serialize_product
+from .serializers import (
+    CartItemSerializer,
+    FacetSerializer,
+    ManagedProductSerializer,
+    OrderSerializer,
+    StoreProductSerializer,
+)
+from .services import category_facets, search_products
 from .views import (
     ORDER_TABS,
     PAGE_SIZE,
@@ -46,14 +53,7 @@ def _managed_product(request, pk):
 
 
 def _product_data(product):
-    return serialize_product(product) | {
-        'is_active': product.is_active,
-        'category_id': product.category_id,
-        'harvested_at': product.harvested_at.isoformat() if product.harvested_at else None,
-        'pickup_address': product.pickup_address,
-        'pickup_notes': product.pickup_notes,
-        'images': [{'id': image.pk, 'url': image.image.url} for image in product.images.all()],
-    }
+    return ManagedProductSerializer(product).data
 
 
 def _product_form_data(request, instance):
@@ -126,11 +126,7 @@ def api_store(request, username):
         'page': page.number,
         'num_pages': page.paginator.num_pages,
         'count': page.paginator.count,
-        'results': [
-            serialize_product(p) | {
-                'sold_count': p.sold_count, 'rating_avg': p.rating_avg, 'rating_count': p.rating_count,
-            } for p in page
-        ],
+        'results': StoreProductSerializer(page, many=True).data,
     })
 
 
@@ -138,9 +134,7 @@ def api_store(request, username):
 def api_facets(request):
     """Jumlah produk per kategori untuk filter yang sedang berlaku (padanan facets katalog web)."""
     _, params = search_products(request.query_params)
-    categories = [
-        {'id': c.pk, 'name': c.name, 'slug': c.slug, 'count': c.product_count} for c in category_facets(params)
-    ]
+    categories = FacetSerializer(category_facets(params), many=True).data
     return Response({'all_count': sum(c['count'] for c in categories), 'categories': categories})
 
 
@@ -150,11 +144,7 @@ def api_facets(request):
 def _cart_data(user):
     items = list(cart.cart_items(user))
     return {
-        'items': [{
-            'id': item.pk, 'quantity': item.quantity, 'selected': item.selected, 'subtotal': item.subtotal,
-            'seller_id': item.product.seller_id, 'seller': item.product.seller.username,
-            'product': serialize_product(item.product),
-        } for item in items],
+        'items': CartItemSerializer(items, many=True).data,
         'total': cart.selected_total(items),
         'selected_count': sum(item.quantity for item in items if item.selected),
         'count': sum(item.quantity for item in items),
@@ -220,34 +210,8 @@ def api_cart_select(request):
 # ----------------------------------------------------------------------- pesanan
 
 
-def _review_data(item):
-    review = getattr(item, 'review', None)
-    if review is None:
-        return None
-    return {'rating': review.rating, 'comment': review.comment, 'created_at': review.created_at}
-
-
 def _order_data(order, user):
-    items = list(order.items.all())
-    return {
-        'id': order.pk,
-        'status': order.status,
-        'status_label': order.get_status_display(),
-        'note': order.note,
-        'cancel_reason': order.cancel_reason,
-        'total': order.total,
-        'created_at': order.created_at,
-        'updated_at': order.updated_at,
-        'buyer': order.buyer.username,
-        'seller': order.seller.username if order.seller else None,
-        'actions': cart.allowed_actions(order, user),
-        'items': [{
-            'id': item.pk, 'product_id': item.product_id, 'product_name': item.product_name,
-            'price': item.price, 'quantity': item.quantity, 'subtotal': item.subtotal,
-            'pickup_location': item.pickup_location, 'can_review': cart.can_review(item, user),
-            'review': _review_data(item),
-        } for item in items],
-    }
+    return OrderSerializer(order, context={'user': user}).data
 
 
 def _order_list(request, orders):
@@ -256,7 +220,8 @@ def _order_list(request, orders):
     if status in counts:
         orders = orders.filter(status=status)
     orders = orders.select_related('buyer', 'seller').prefetch_related('items__review')
-    return Response({'orders': [_order_data(o, request.user) for o in orders], 'counts': counts})
+    data = OrderSerializer(orders, many=True, context={'user': request.user}).data
+    return Response({'orders': data, 'counts': counts})
 
 
 @api_view(['POST'])

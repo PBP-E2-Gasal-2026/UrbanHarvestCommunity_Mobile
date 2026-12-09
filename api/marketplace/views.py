@@ -16,6 +16,7 @@ from . import cart
 from .forms import ProductForm
 from .models import CartItem, Category, Order, OrderItem, Product
 from .permissions import can_manage, is_seller, seller_required
+from .serializers import ProductReviewSerializer, ProductSerializer
 from .services import (
     PRICE_RANGES,
     SORT_OPTIONS,
@@ -23,7 +24,6 @@ from .services import (
     category_sections,
     has_active_filters,
     search_products,
-    serialize_product,
 )
 from .templatetags.marketplace_tags import rupiah
 
@@ -228,7 +228,7 @@ def search_api(request):
         'count': count,
         'page': page,
         'num_pages': max((count + limit - 1) // limit, 1),
-        'results': [serialize_product(p) for p in products[start:start + limit]],
+        'results': ProductSerializer(products[start:start + limit], many=True).data,
     })
 
 
@@ -240,7 +240,7 @@ def product_api(request, pk):
                .prefetch_related('images').with_stats().filter(pk=pk).first())
     if product is None:
         return Response({'error': 'Produk tidak ditemukan.'}, status=404)
-    data = serialize_product(product)
+    data = dict(ProductSerializer(product).data)
     data.update({
         'url': request.build_absolute_uri(reverse('marketplace:product_detail', args=[product.pk])),
         'seller': product.seller.username,
@@ -251,21 +251,14 @@ def product_api(request, pk):
         'sold_count': product.sold_count,
         'rating_avg': round(product.rating_avg, 1) if product.rating_avg is not None else None,
         'rating_count': product.rating_count,
-        'reviews': [{
-            'buyer': review.buyer.username,
-            'rating': review.rating,
-            'comment': review.comment,
-            'created_at': review.created_at,
-        } for review in product.reviews.select_related('buyer')[:10]],
+        'reviews': ProductReviewSerializer(product.reviews.select_related('buyer')[:10], many=True).data,
     })
     others = Product.objects.active().exclude(pk=product.pk).select_related('category', 'seller', 'seller__merchant')
-    data['seller_products'] = [
-        serialize_product(p) for p in others.filter(seller=product.seller).in_stock_first('-created_at')[:RELATED_LIMIT]
-    ]
-    data['similar_products'] = [
-        serialize_product(p) for p in others.filter(category=product.category).exclude(seller=product.seller)
-        .in_stock_first('-created_at')[:RELATED_LIMIT]
-    ]
+    same_seller = others.filter(seller=product.seller).in_stock_first('-created_at')[:RELATED_LIMIT]
+    similar = (others.filter(category=product.category).exclude(seller=product.seller)
+               .in_stock_first('-created_at')[:RELATED_LIMIT])
+    data['seller_products'] = ProductSerializer(same_seller, many=True).data
+    data['similar_products'] = ProductSerializer(similar, many=True).data
     return Response(data)
 
 
