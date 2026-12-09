@@ -6,6 +6,7 @@ import "../utils/api.dart";
 import "../utils/app_tabs.dart";
 import "../widgets/product_card.dart";
 import "../widgets/market_theme.dart";
+import "community/post_detail_page.dart";
 import "marketplace/product_detail_page.dart";
 import "marketplace/seller_store_page.dart";
 import "merchant_edit.dart";
@@ -402,36 +403,35 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
       );
     }
-    return Column(
-      children: [
-        
-        for (final post in _posts.take(10)) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  post.dateLabel,
-                  style: const TextStyle(
-                    color: MarketColors.muted,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  post.content,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: MarketColors.body),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-        ],
-      ],
+    final shown = _posts.take(10).toList();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      // Kartu berjajar ke samping lalu turun: 2 kolom di HP, lebih banyak di layar lebar.
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: shown.length,
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 240,
+          mainAxisExtent: 168,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+        ),
+        itemBuilder: (context, index) => _ProfilePostCard(
+          post: shown[index],
+          onTap: () => _openPost(shown[index]),
+        ),
+      ),
     );
+  }
+
+  Future<void> _openPost(ProfilePost post) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PostDetailPage(postId: post.id)),
+    );
+    // Like, komentar, atau suntingan di detail ikut diperbarui.
+    if (mounted) _refresh();
   }
 
   Widget _productTab(UserProfile profile) {
@@ -658,6 +658,72 @@ class _ProfilePageState extends State<ProfilePage> {
             ElevatedButton(onPressed: onPressed, child: Text(buttonText)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Kartu ringkas postingan di tab Postingan profil.
+class _ProfilePostCard extends StatelessWidget {
+  final ProfilePost post;
+  final VoidCallback onTap;
+
+  const _ProfilePostCard({required this.post, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                post.dateLabel,
+                style: const TextStyle(color: MarketColors.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: Text(
+                  post.content,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: MarketColors.body, fontSize: 14, height: 1.45),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _count(Icons.favorite_border_rounded, post.likeCount, "suka"),
+                  const SizedBox(width: 14),
+                  _count(Icons.chat_bubble_outline_rounded, post.commentCount, "komentar"),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _count(IconData icon, int value, String label) {
+    return Semantics(
+      label: "$value $label",
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: MarketColors.muted),
+          const SizedBox(width: 4),
+          Text("$value", style: const TextStyle(color: MarketColors.muted, fontSize: 12)),
+        ],
       ),
     );
   }
