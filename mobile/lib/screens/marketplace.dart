@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../models/product.dart";
 import "../utils/api.dart";
+import "../utils/app_tabs.dart";
 import "../utils/format.dart";
 import "../widgets/market_map.dart";
 import "../widgets/market_theme.dart";
@@ -60,7 +61,21 @@ class Marketplace extends StatefulWidget {
   State<Marketplace> createState() => _MarketplaceState();
 }
 
-class _MarketplaceState extends State<Marketplace> {
+class _MarketplaceState extends State<Marketplace> with TabRefresh {
+  @override
+  final AppTab tab = AppTab.market;
+  @override
+  final refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
+  @override
+  ScrollController get tabScrollController => _scrollController;
+
+  @override
+  Future<void> refreshSilently() async {
+    // Jangan ganti daftar saat pengguna sudah memuat halaman berikutnya.
+    if (!_showSections && _page > 1) return;
+    await _load(silent: true);
+  }
+
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   Timer? _debounce;
@@ -299,6 +314,7 @@ class _MarketplaceState extends State<Marketplace> {
           ],
         ),
         body: RefreshIndicator(
+          key: refreshIndicatorKey,
           // Produk lama tetap tampil selama dimuat ulang.
           onRefresh: () => _load(silent: true),
           child: CustomScrollView(
