@@ -63,7 +63,11 @@ class _CommunityState extends State<Community> {
         _error = null;
       });
     } catch (e) {
-      if (!mounted || silent) return;
+      if (!mounted) return;
+      if (silent) {
+        showMessage(context, "Forum belum bisa diperbarui. Coba lagi nanti.", error: true);
+        return;
+      }
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -178,7 +182,8 @@ class _CommunityState extends State<Community> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      // Postingan lama tetap tampil selama dimuat ulang.
+      onRefresh: () => _load(silent: true),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [

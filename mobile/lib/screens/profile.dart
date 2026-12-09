@@ -201,7 +201,8 @@ class _ProfilePageState extends State<ProfilePage> {
           future: _profileFuture,
           builder: (context, snapshot) {
             
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            // Spinner hanya saat pertama memuat; saat refresh, data lama tetap tampil.
+            if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
 
