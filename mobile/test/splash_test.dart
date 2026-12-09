@@ -44,4 +44,32 @@ void main() {
     expect(find.byType(MainShell), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
+
+  for (final size in const [Size(400, 800), Size(1280, 720)]) {
+    testWidgets("keeps the logo centered on a ${size.width.toInt()}x${size.height.toInt()} screen", (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const MyApp());
+      await tester.pump(const Duration(milliseconds: 1200));
+
+      final screen = Offset.zero & size;
+      final logo = tester.getRect(find.bySemanticsLabel("Logo Urban Harvest Community"));
+      final wordmark = tester.getRect(find.text("COMMUNITY"));
+      expect(logo.center.dx, moreOrLessEquals(screen.center.dx, epsilon: 1));
+      expect((logo.top + wordmark.bottom) / 2, moreOrLessEquals(screen.center.dy, epsilon: 1));
+      for (final text in ["Urban Harvest", "Menumbuhkan pangan kota bersama"]) {
+        expect(tester.getRect(find.text(text)).center.dx, moreOrLessEquals(screen.center.dx, epsilon: 1));
+      }
+      expect(
+        tester.getRect(find.byType(LinearProgressIndicator)).center.dx,
+        moreOrLessEquals(screen.center.dx, epsilon: 1),
+      );
+
+      tester.view.reset();
+      await _pastSplash(tester);
+    });
+  }
 }
